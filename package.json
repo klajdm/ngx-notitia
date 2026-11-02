@@ -15,6 +15,9 @@
   },
   "private": true,
   "packageManager": "npm@11.7.0",
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/klajdm/ngx-notitia"
