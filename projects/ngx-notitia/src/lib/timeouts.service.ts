@@ -7,20 +7,20 @@ export class TimeoutsService {
   public setInterval(func: () => unknown, timeout: number): number {
     if (this.ngZone) {
       return this.ngZone.runOutsideAngular(() =>
-        window.setInterval(() => this.runInsideAngular(func), timeout),
+        globalThis.setInterval(() => this.runInsideAngular(func), timeout) as unknown as number,
       );
     } else {
-      return window.setInterval(() => func(), timeout);
+      return globalThis.setInterval(() => func(), timeout) as unknown as number;
     }
   }
 
   public setTimeout(func: () => unknown, timeout?: number): number {
     if (this.ngZone) {
       return this.ngZone.runOutsideAngular(() =>
-        window.setTimeout(() => this.runInsideAngular(func), timeout),
+        globalThis.setTimeout(() => this.runInsideAngular(func), timeout) as unknown as number,
       );
     } else {
-      return window.setTimeout(() => func(), timeout);
+      return globalThis.setTimeout(() => func(), timeout) as unknown as number;
     }
   }
 

@@ -152,22 +152,22 @@
 .toast-container .ngx-notitia.toast-info {
   --nt-bg: rgba(233, 252, 255, 0.90);
   --nt-border-color: #8debfa;
-  --nt-accent: #0891b2;
+  --nt-accent: #0e7490;
 }
 .toast-container .ngx-notitia.toast-success {
   --nt-bg: rgba(229, 255, 237, 0.90);
   --nt-border-color: #8beca2;
-  --nt-accent: #16a34a;
+  --nt-accent: #15803d;
 }
 .toast-container .ngx-notitia.toast-warning {
   --nt-bg: rgba(255, 250, 234, 0.90);
   --nt-border-color: #ffe495;
-  --nt-accent: #d97706;
+  --nt-accent: #b45309;
 }
 .toast-container .ngx-notitia.toast-error {
   --nt-bg: rgba(255, 245, 245, 0.90);
   --nt-border-color: #ffa0aa;
-  --nt-accent: #dc2626;
+  --nt-accent: #b91c1c;
 }
 
 /* icons - Lucide-style outline SVGs, colored per type */
@@ -262,25 +262,25 @@
 .toast-container .ngx-notitia[data-color-scheme='light'].toast-info {
   --nt-bg: rgba(233, 252, 255, 0.90);
   --nt-border-color: #8debfa;
-  --nt-accent: #0891b2;
+  --nt-accent: #0e7490;
   --nt-text: #1e293b;
 }
 .toast-container .ngx-notitia[data-color-scheme='light'].toast-success {
   --nt-bg: rgba(229, 255, 237, 0.90);
   --nt-border-color: #8beca2;
-  --nt-accent: #16a34a;
+  --nt-accent: #15803d;
   --nt-text: #1e293b;
 }
 .toast-container .ngx-notitia[data-color-scheme='light'].toast-warning {
   --nt-bg: rgba(255, 250, 234, 0.90);
   --nt-border-color: #ffe495;
-  --nt-accent: #d97706;
+  --nt-accent: #b45309;
   --nt-text: #1e293b;
 }
 .toast-container .ngx-notitia[data-color-scheme='light'].toast-error {
   --nt-bg: rgba(255, 245, 245, 0.90);
   --nt-border-color: #ffa0aa;
-  --nt-accent: #dc2626;
+  --nt-accent: #b91c1c;
   --nt-text: #1e293b;
 }
 

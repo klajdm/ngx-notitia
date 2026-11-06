@@ -7,7 +7,7 @@
 }
 
 @if (title()) {
-  <div [class]="_options.titleClass" [attr.aria-label]="title()">
+  <div [class]="_options.titleClass">
     {{ title() }}
 
     @if (duplicatesCount) {
@@ -18,10 +18,17 @@
 
 @if (message()) {
   @if (_options.enableHtml) {
-    <div role="alert" [class]="_options.messageClass" [innerHTML]="safeHtmlMessage()"></div>
+    <div
+      [attr.role]="ariaRole()"
+      [class]="_options.messageClass"
+      [innerHTML]="safeHtmlMessage()"
+    ></div>
   } @else {
-    <div role="alert" [class]="_options.messageClass" [attr.aria-label]="message()">
+    <div [attr.role]="ariaRole()" [class]="_options.messageClass">
       {{ message() }}
+      @if (!title() && duplicatesCount) {
+        <ng-container>[{{ duplicatesCount + 1 }}]</ng-container>
+      }
     </div>
   }
 }

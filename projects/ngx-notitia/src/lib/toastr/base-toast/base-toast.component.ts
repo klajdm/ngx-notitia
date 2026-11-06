@@ -53,6 +53,12 @@ export class ToastBase<ConfigPayload = unknown> implements OnDestroy {
   readonly title = computed(() => this.toastPackage.title);
   readonly options = linkedSignal<IndividualConfig<ConfigPayload>>(() => this.toastPackage.config);
   readonly originalTimeout = computed(() => this.toastPackage.config.timeOut);
+  /** errors and warnings interrupt screen readers, everything else is announced politely */
+  readonly ariaRole = computed(() => {
+    const type = this.toastPackage.toastType;
+    const icons = this.toastrService.toastrConfig.iconClasses;
+    return type && (type === icons.error || type === icons.warning) ? 'alert' : 'status';
+  });
   readonly toastClasses = computed(
     () => `${this.toastPackage.toastType} ${this.toastPackage.config.toastClass}`,
   );
@@ -228,6 +234,11 @@ export class ToastBase<ConfigPayload = unknown> implements OnDestroy {
       options.extendedTimeOut === 0 ||
       this.state() === 'removed'
     ) {
+      return;
+    }
+    // a sticky toast (timeOut: 0) must stay until dismissed, hover must not start a countdown.
+    // disableTimeOut: 'timeOut' is the explicit "hover then hide" mode and is kept.
+    if (!this.originalTimeout() && options.disableTimeOut !== 'timeOut') {
       return;
     }
     const extendedTimeOut = options.extendedTimeOut;

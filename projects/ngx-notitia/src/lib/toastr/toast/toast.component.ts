@@ -23,7 +23,10 @@ export class Toast<ConfigPayload = unknown>
   extends ToastBase<ConfigPayload>
   implements AfterViewInit
 {
-  readonly params = { easeTime: this.toastPackage.config.easeTime, easing: 'ease-in' };
+  readonly params = {
+    easeTime: this.toastPackage.config.easeTime,
+    easing: this.toastPackage.config.easing,
+  };
   private elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
   ngAfterViewInit(): void {
@@ -31,7 +34,11 @@ export class Toast<ConfigPayload = unknown>
     el.classList.add('toast-in');
 
     // Only register touch listeners on touch-capable devices
-    if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+    if (
+      typeof window !== 'undefined' &&
+      ('ontouchstart' in window ||
+        (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0))
+    ) {
       // Must be non-passive to call preventDefault() and block browser swipe-back
       el.addEventListener(
         'touchmove',

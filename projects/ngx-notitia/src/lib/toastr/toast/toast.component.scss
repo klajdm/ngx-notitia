@@ -29,3 +29,13 @@
     transform: scale(1);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    &.toast-in,
+    &.toast-out,
+    &.toast-swipe-out {
+      animation-duration: 0.01ms;
+    }
+  }
+}

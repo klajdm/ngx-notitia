@@ -45,7 +45,7 @@ export interface IndividualConfig<ConfigPayload = unknown> {
   progressAnimation: ProgressAnimationType;
 
   /**
-   * render html in toast message (possibly unsafe)
+   * render html in toast message (sanitized with Angular DomSanitizer)
    * default: false
    */
   enableHtml: boolean;
