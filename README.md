@@ -46,7 +46,7 @@ npm install ngx-notitia --save
 
 **step 1:** add css
 
-- copy [toast css](/src/lib/toastr.css) to your project.
+- copy [toast css](https://github.com/klajdm/ngx-notitia/blob/main/projects/ngx-notitia/src/lib/toastr.css) to your project.
 - If you are using sass you can import the css.
 
 ```scss
@@ -139,7 +139,7 @@ Passed to `ToastrService.success/error/warning/info/show()`
 | blur              | number                                          | 8                 | Backdrop blur in px. 0 = clear glass, higher values increase the frosted effect                                                               |
 | backgroundOpacity | number                                          | 1                 | Glass background opacity from 0 (fully transparent) to 1 (fully frosted). Text and icons remain fully opaque.                                |
 | payload           | unknown                                         | undefined         | Custom data passed through to a custom toast component                                                                                        |
-| onActivateTick    | boolean                                         | false             | Fires `changeDetectorRef.detectChanges()` when activated. Helps show toast from asynchronous events outside of Angular's change detection    |
+| onActivateTick    | boolean                                         | false             | Runs toast creation inside `NgZone.run()` so change detection fires. Helps show toast from asynchronous events outside of Angular's change detection    |
 
 #### Setting Individual Options
 
@@ -333,7 +333,7 @@ class AppModule {}
 ## Using A Custom Toast
 
 Create your toast component extending `Toast` - see the demo's pink toast for an example:
-https://github.com/klajdm/ngx-notitia/blob/main/src/app/pink.toast.ts
+https://github.com/klajdm/ngx-notitia/blob/main/src/app/components/pink-toast/pink-toast.component.ts
 
 ```typescript
 import { ToastrModule } from 'ngx-notitia';
@@ -362,11 +362,11 @@ ngOnInit() {
 ```
 
 2.  Change default icons (check, warning sign, etc)\
-    Overwrite the css background-image: https://github.com/klajdm/ngx-notitia/blob/main/src/lib/toastr.css.
+    Overwrite the css background-image: https://github.com/klajdm/ngx-notitia/blob/main/projects/ngx-notitia/src/lib/toastr.css.
 3.  How do I use this in an ErrorHandler?\
-    See: https://github.com/klajdm/ngx-notitia/issues/179.
+    See: https://github.com/scttcper/ngx-toastr/issues/179.
 4.  How can I translate messages?\
-    See: https://github.com/klajdm/ngx-notitia/issues/201.
+    See: https://github.com/scttcper/ngx-toastr/issues/201.
 5.  How to handle toastr click/tap action?
     ```ts
     showToaster() {
@@ -385,7 +385,7 @@ ngOnInit() {
     ```ts
     toastClass: 'yourclass ngx-notitia'
     ```
-    See: https://github.com/klajdm/ngx-notitia/issues/594.
+    See: https://github.com/scttcper/ngx-toastr/issues/594.
 
 
 ## Previous Works

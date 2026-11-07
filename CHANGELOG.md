@@ -5,6 +5,33 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - 2026-11-28
+
+### Fixed
+
+- **Sticky toasts closed after hover**: a toast with `timeOut: 0` started the `extendedTimeOut` countdown after the pointer left it. It now stays until dismissed (`disableTimeOut: 'timeOut'` keeps its hover-then-hide behaviour).
+- **`easing` option ignored**: the toast always animated with `ease-in`; the configured value is now used.
+- **Duplicate `id="toast-container"`**: only the first pane keeps the id, so the document no longer contains duplicate ids.
+- **Duplicate counter without `preventDuplicates`**: `countDuplicates` / `resetTimeoutOnDuplicate` no longer touch an existing toast unless `preventDuplicates` is enabled, and per-toast overrides of these options are respected.
+- **Duplicate counter hidden on title-less toasts**: the `[n]` badge now renders next to the message when there is no title.
+- **Queue bookkeeping**: removing a queued toast no longer disturbs the `maxOpened` counter, and `ToastRef.isInactive()` now reports activation correctly.
+- **`ToastrService.remove()`** returns `true` when a toast was removed (it returned `false` when `maxOpened` was 0).
+- **`ToastrComponentlessModule.forRoot()`** is typed and wired to its own module instead of `ToastrModule`.
+- **SSR**: timers and touch detection no longer reference `window` / `navigator` unguarded.
+- **Version string**: `window.ngxNotitia` now comes from a single exported `NGX_NOTITIA_VERSION` constant.
+
+### Accessibility
+
+- Light-theme accent colors darkened so titles meet WCAG AA contrast (4.5:1).
+- Messages use `role="alert"` for error/warning and `role="status"` otherwise; redundant `aria-label` copies of the title/message were removed.
+- Animations are shortened to near-instant under `prefers-reduced-motion: reduce`.
+
+### Changed
+
+- The package no longer ships the unused `toast.component.scss`.
+- README: fixed broken links; `enableHtml` and `onActivateTick` descriptions now match the implementation.
+- Added `.gitattributes` (LF) and library-level tests.
+
 ## [1.2.0] - 2026-09-15
 
 ### Added
