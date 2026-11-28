@@ -11,6 +11,10 @@ export const routes: Routes = [
         // Homepage/Introduction
         loadComponent: () => import('../app/main/home/home.component').then(m => m.HomeComponent),
         title: 'Angular Notitia | A toastr library for Angular',
+        data: {
+          description:
+            'Easy, flexible toast notifications for Angular 20+. Standalone, signal-based, glassmorphism theme with blur and opacity controls, dark/light mode and swipe-to-dismiss.',
+        },
       },
       {
         path: 'documentation',
@@ -19,12 +23,20 @@ export const routes: Routes = [
             m => m.DocumentationComponent,
           ),
         title: 'Documentation | Angular Notitia',
+        data: {
+          description:
+            'Install, configure and customize ngx-notitia: setup, global and per-toast options, ToastrService API, promise toasts, custom toasts and accessibility.',
+        },
       },
       {
         path: 'development/contributing',
         loadComponent: () =>
           import('./main/contributing/contributing.component').then(m => m.ContributingComponent),
         title: 'Contributing | Angular Notitia',
+        data: {
+          description:
+            'How to report bugs, propose features and contribute code or docs to ngx-notitia.',
+        },
       },
       {
         path: 'development/code-of-conduct',
@@ -33,12 +45,18 @@ export const routes: Routes = [
             m => m.CodeOfConductComponent,
           ),
         title: 'Code of Conduct | Angular Notitia',
+        data: {
+          description: 'The community guidelines for participating in the ngx-notitia project.',
+        },
       },
       {
         path: 'license',
         loadComponent: () =>
           import('./main/license/license.component').then(m => m.LicenseComponent),
         title: 'License | Angular Notitia',
+        data: {
+          description: 'ngx-notitia is open source software released under the MIT license.',
+        },
       },
     ],
   },
@@ -47,5 +65,6 @@ export const routes: Routes = [
     loadComponent: () =>
       import('../app/main/not-found/not-found.component').then(m => m.NotFoundComponent),
     title: 'Not Found',
+    data: { noindex: true },
   },
 ];
