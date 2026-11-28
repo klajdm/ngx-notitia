@@ -6,6 +6,7 @@ import {
   ToastRef,
   ToastrModule,
   ToastrService,
+  provideToastrNoAnimation,
 } from 'ngx-notitia';
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -201,5 +202,105 @@ describe('ngx-notitia library', () => {
 
       expect(element(toast).querySelector('[aria-label]:not(button)')).toBeNull();
     });
+  });
+
+  describe('keyboard and focus (1.3.0)', () => {
+    it('pauses the countdown while focus is inside and resumes on blur', async () => {
+      const service = setup({ timeOut: 200, extendedTimeOut: 100 });
+      const toast = service.show('focus me', 'title');
+      await wait(20);
+
+      element(toast).dispatchEvent(new FocusEvent('focusin'));
+      await wait(500);
+      expect(instance(toast).state()).toBe('active');
+
+      element(toast).dispatchEvent(new FocusEvent('focusout'));
+      await wait(700);
+      expect(instance(toast).state()).toBe('removed');
+    });
+
+    it('does not resume while focus moves within the toast', async () => {
+      const service = setup({ timeOut: 200, extendedTimeOut: 100, closeButton: true });
+      const toast = service.show('focus me', 'title');
+      await wait(20);
+      TestBed.tick();
+
+      const button = element(toast).querySelector('button')!;
+      element(toast).dispatchEvent(new FocusEvent('focusin'));
+      element(toast).dispatchEvent(new FocusEvent('focusout', { relatedTarget: button }));
+      await wait(500);
+
+      expect(instance(toast).state()).toBe('active');
+    });
+
+    it('dismisses on Escape', async () => {
+      const service = setup();
+      const toast = service.show('bye', 'title');
+      await wait(20);
+
+      element(toast).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await wait(500);
+
+      expect(instance(toast).state()).toBe('removed');
+    });
+
+    it('labels the close button, defaulting to Close', async () => {
+      const service = setup({ closeButton: true });
+      const a = service.show('a', 'a');
+      const b = service.show('b', 'b', { closeButtonLabel: 'Schließen' });
+      await wait(20);
+      TestBed.tick();
+
+      expect(element(a).querySelector('button')!.getAttribute('aria-label')).toBe('Close');
+      expect(element(b).querySelector('button')!.getAttribute('aria-label')).toBe('Schließen');
+    });
+  });
+
+  describe('promise()', () => {
+    it('swaps the loading toast for a success toast and passes the value through', async () => {
+      const service = setup();
+      const value = await service.promise(
+        wait(30).then(() => 42),
+        {
+          loading: 'Saving',
+          success: v => `Saved ${v}`,
+          error: 'Failed',
+        },
+      );
+      await wait(20);
+
+      expect(value).toBe(42);
+      const messages = service.toasts.map(t => t.message);
+      expect(messages).toContain('Saved 42');
+    });
+
+    it('shows an error toast and rethrows', async () => {
+      const service = setup();
+      const failure = new Error('nope');
+      let caught: unknown;
+      try {
+        await service.promise(Promise.reject(failure), {
+          loading: 'Saving',
+          success: 'Saved',
+          error: e => `Failed: ${(e as Error).message}`,
+        });
+      } catch (e) {
+        caught = e;
+      }
+      await wait(20);
+
+      expect(caught).toBe(failure);
+      expect(service.toasts.map(t => t.message)).toContain('Failed: nope');
+    });
+  });
+
+  it('provideToastrNoAnimation renders the base toast component', async () => {
+    TestBed.configureTestingModule({ providers: [provideToastrNoAnimation({ timeOut: 0 })] });
+    const service = TestBed.inject(ToastrService);
+    const toast = service.show('plain', 'plain');
+    await wait(20);
+
+    expect(toast!.portal.instance instanceof Toast).toBeFalse();
+    expect(instance(toast).state()).toBe('active');
   });
 });

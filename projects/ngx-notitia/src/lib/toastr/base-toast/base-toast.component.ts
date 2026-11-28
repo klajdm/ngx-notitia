@@ -1,5 +1,6 @@
 import {
   ApplicationRef,
+  ElementRef,
   ChangeDetectionStrategy,
   Component,
   SecurityContext,
@@ -29,6 +30,9 @@ import { TimeoutsService } from '../../timeouts.service';
     '[style.--nt-bg-opacity]': 'options().backgroundOpacity',
     '(mouseenter)': 'stickAround()',
     '(mouseleave)': 'delayedHideToast()',
+    '(focusin)': 'stickAround()',
+    '(focusout)': 'onFocusOut($event)',
+    '(keydown.escape)': 'remove()',
     '(click)': 'tapToast()',
     '(touchstart)': 'onTouchStart($event)',
     '(touchmove)': 'onTouchMove($event)',
@@ -40,6 +44,7 @@ export class ToastBase<ConfigPayload = unknown> implements OnDestroy {
   protected toastrService = inject(ToastrService);
   protected appRef = inject(ApplicationRef);
   protected timeoutsService = inject(TimeoutsService);
+  private readonly _host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   duplicatesCount!: number;
   protected hideTime!: number;
@@ -92,8 +97,12 @@ export class ToastBase<ConfigPayload = unknown> implements OnDestroy {
     this._swipeDeltaX = 0;
   }
 
+  /** hook for subclasses, no-op without animation */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars, @typescript-eslint/no-empty-function
   protected applySwipeTranslate(_delta: number): void {}
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
   protected resetSwipeTranslate(): void {}
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   protected swipeRemove(_delta: number): void {
     this.remove();
   }
@@ -224,6 +233,13 @@ export class ToastBase<ConfigPayload = unknown> implements OnDestroy {
       clearInterval(this.intervalId);
       this.width.set(0);
     }
+  }
+
+  /** resume the countdown once keyboard focus leaves the toast (WCAG 2.2.1) */
+  onFocusOut(event: FocusEvent): void {
+    const next = event.relatedTarget as Node | null;
+    if (next && this._host.nativeElement.contains(next)) return;
+    this.delayedHideToast();
   }
 
   delayedHideToast() {

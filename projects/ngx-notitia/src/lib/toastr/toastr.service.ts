@@ -38,6 +38,14 @@ export interface ActiveToast<C> {
   onAction: Observable<unknown>;
 }
 
+/** Messages for {@link ToastrService.promise} */
+export interface PromiseToastMessages<T = unknown> {
+  title?: string;
+  loading: string;
+  success: string | ((value: T) => string);
+  error: string | ((error: unknown) => string);
+}
+
 @Injectable({ providedIn: 'root' })
 export class ToastrService {
   private overlay = inject(Overlay);
@@ -121,6 +129,41 @@ export class ToastrService {
   ) {
     const type = this.toastrConfig.iconClasses.warning || '';
     return this._preBuildNotification(type, message, title, this.applyConfig(override));
+  }
+  /**
+   * Show a loading toast while a promise is pending, then replace it with a
+   * success or error toast. Resolves/rejects with the original promise result.
+   */
+  promise<T, ConfigPayload = unknown>(
+    promise: Promise<T>,
+    messages: PromiseToastMessages<T>,
+    override: Partial<IndividualConfig<ConfigPayload>> = {},
+  ): Promise<T> {
+    const loading = this.info(messages.loading, messages.title, {
+      ...override,
+      disableTimeOut: true,
+      tapToDismiss: false,
+      closeButton: false,
+      progressBar: false,
+    });
+    const settle = () => {
+      if (loading) this.clear(loading.toastId);
+    };
+    return promise.then(
+      value => {
+        settle();
+        const text =
+          typeof messages.success === 'function' ? messages.success(value) : messages.success;
+        this.success(text, messages.title, override);
+        return value;
+      },
+      (error: unknown) => {
+        settle();
+        const text = typeof messages.error === 'function' ? messages.error(error) : messages.error;
+        this.error(text, messages.title, override);
+        throw error;
+      },
+    );
   }
   /**
    * Remove all or a single toast by id
