@@ -7,12 +7,12 @@
   <p>
     <a href="https://www.npmjs.com/package/ngx-notitia"><img src="https://img.shields.io/npm/v/ngx-notitia.svg?style=flat-square" alt="npm version"></a>
     <a href="https://www.npmjs.com/package/ngx-notitia"><img src="https://img.shields.io/npm/dm/ngx-notitia.svg?style=flat-square" alt="npm downloads"></a>
-    <a href="https://angular.io"><img src="https://img.shields.io/badge/Angular-20--22-green.svg" alt="Angular 20-22"></a>
+    <a href="https://angular.io"><img src="https://img.shields.io/badge/Angular-20%2B-green.svg" alt="Angular 20+"></a>
     <a href="https://github.com/klajdm/ngx-notitia/stargazers"><img src="https://img.shields.io/github/stars/klajdm/ngx-notitia?style=flat-square" alt="GitHub stars"></a>
   </p>
 </div>
 
-> **Note:** This repository is a fork of [ngx-toastr](https://github.com/scttcper/ngx-toastr). It builds upon the original project to provide additional features, fixes, and modernizations for Angular 20 - 22.
+> **Note:** This repository is a fork of [ngx-toastr](https://github.com/scttcper/ngx-toastr). It builds upon the original project to provide additional features, fixes, and modernizations for Angular 20+.
 
 ---
 
@@ -34,7 +34,7 @@
 
 | ngx-notitia | Angular     |
 | ----------- | ----------- |
-| 1.x         | 20.x - 22.x |
+| 1.x         | 20.x+       |
 
 ## Install
 
@@ -120,6 +120,7 @@ Passed to `ToastrService.success/error/warning/info/show()`
 | ----------------- | ----------------------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | toastComponent    | Component                                       | Toast             | Angular component that will be used                                                                                                           |
 | closeButton       | boolean                                         | false             | Show close button                                                                                                                             |
+| closeButtonLabel  | string                                          | 'Close'           | Accessible label (`aria-label`) of the close button, use it to translate |
 | timeOut           | number                                          | 5000              | Time to live in milliseconds                                                                                                                  |
 | extendedTimeOut   | number                                          | 1000              | Time to close after a user hovers over toast                                                                                                  |
 | disableTimeOut    | `boolean \| 'timeOut' \| 'extendedTimeOut'`     | false             | Disable both timeOut and extendedTimeOut when set to `true`. Allows specifying which timeOut to disable: `timeOut` or `extendedTimeOut`       |
@@ -283,6 +284,19 @@ export class AppComponent implements OnInit {
 
 ## Functions
 
+##### Promise
+
+Show a loading toast while a promise is pending, then replace it with a success or error toast. The original result (or error) is passed through.
+
+```ts
+const saved = await toastrService.promise(this.api.save(form), {
+  title: 'Profile',
+  loading: 'Saving…',
+  success: user => `Saved ${user.name}`,
+  error: err => `Could not save: ${(err as Error).message}`,
+});
+```
+
 ##### Clear
 
 Remove all or a single toast by optional id
@@ -299,6 +313,14 @@ Remove and destroy a single toast by id
 toastrService.remove(toastId: number);
 ```
 
+## Accessibility
+
+- Success and info toasts are announced politely (`role="status"`); errors and warnings use `role="alert"`.
+- The countdown pauses while the pointer **or keyboard focus** is on a toast, and resumes when it leaves.
+- `Escape` dismisses a toast that has focus; give toasts a `closeButton` so they can be reached with the keyboard.
+- Animations are near-instant under `prefers-reduced-motion: reduce`.
+- Translate the close button with `closeButtonLabel`.
+
 ## Setup Without Animations
 
 If you do not want animations, override the default toast component in the global config to use `ToastNoAnimation`.
@@ -312,6 +334,16 @@ bootstrapApplication(AppComponent, {
       toastComponent: ToastNoAnimation,
     }),
   ]
+});
+```
+
+Or use the dedicated provider:
+
+```typescript
+import { provideToastrNoAnimation } from 'ngx-notitia';
+
+bootstrapApplication(AppComponent, {
+  providers: [provideToastrNoAnimation({ timeOut: 3000 })],
 });
 ```
 
