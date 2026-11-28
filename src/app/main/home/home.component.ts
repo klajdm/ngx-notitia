@@ -1,4 +1,11 @@
-import { Component, VERSION, ChangeDetectionStrategy, inject, viewChildren } from '@angular/core';
+import {
+  Component,
+  VERSION,
+  ChangeDetectionStrategy,
+  inject,
+  viewChildren,
+  type OnDestroy,
+} from '@angular/core';
 import { TitleCasePipe } from '@angular/common';
 import { GlobalConfig, ToastrService, ToastContainerDirective } from 'ngx-notitia';
 import { FormsModule } from '@angular/forms';
@@ -12,6 +19,9 @@ const types = ['success', 'error', 'info', 'warning'];
   selector: 'app-home',
   templateUrl: './home.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // The playground gets its own service instances, so editing its options (including the
+  // global-only maxOpened / autoDismiss) never touches the rest of the app.
+  providers: [ToastrService, ToastManagerService],
   imports: [
     FormsModule,
     ToastContainerDirective,
@@ -21,7 +31,7 @@ const types = ['success', 'error', 'info', 'warning'];
     LucideArrowRight,
   ],
 })
-export class HomeComponent {
+export class HomeComponent implements OnDestroy {
   protected toastr = inject(ToastrService);
   protected toastManager = inject(ToastManagerService);
 
@@ -48,6 +58,13 @@ export class HomeComponent {
 
   constructor() {
     this.options = this.toastr.toastrConfig;
+  }
+
+  ngOnDestroy(): void {
+    // toasts opened by this page must not outlive the service that owns them
+    for (const toast of [...this.toastr.toasts]) {
+      this.toastr.remove(toast.toastId);
+    }
   }
 
   fixNumber<K extends keyof GlobalConfig>(field: K): void {

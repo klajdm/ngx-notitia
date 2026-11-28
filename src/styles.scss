@@ -20,3 +20,8 @@ $pink: #e83e8c;
     background-image: none;
   }
 }
+
+/* anchored sections clear the sticky header */
+[id] {
+  scroll-margin-top: 5rem;
+}

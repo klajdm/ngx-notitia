@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { CopyCodeDirective } from '../../directives/copy-code.directive';
 import {
   LucidePackage,
   LucideZap,
@@ -52,6 +54,8 @@ interface TypeDefinition {
   selector: 'app-documentation',
   imports: [
     CommonModule,
+    RouterLink,
+    CopyCodeDirective,
     LucidePackage,
     LucideZap,
     LucideSettings,
@@ -63,6 +67,18 @@ interface TypeDefinition {
   templateUrl: './documentation.component.html',
 })
 export class DocumentationComponent {
+  readonly toc = [
+    { id: 'getting-started', label: 'Getting started' },
+    { id: 'features', label: 'Core features' },
+    { id: 'service-methods', label: 'Service methods' },
+    { id: 'individual-options', label: 'Individual options' },
+    { id: 'global-options', label: 'Global options' },
+    { id: 'active-toast', label: 'ActiveToast' },
+    { id: 'types', label: 'Type definitions' },
+    { id: 'custom-toasts', label: 'Custom toasts' },
+    { id: 'container', label: 'Toast container' },
+  ];
+
   setupSteps: SetupStep[] = [
     {
       step: 1,
@@ -229,6 +245,11 @@ export class AppComponent {
       description: 'Show a toast with a custom type string',
     },
     {
+      method: 'promise()',
+      signature: 'promise(promise, { loading, success, error, title? }, override?): Promise',
+      description: 'Show a loading toast until the promise settles, then a success or error toast',
+    },
+    {
       method: 'clear()',
       signature: 'clear(toastId?: number): void',
       description: 'Gracefully close all toasts, or one by ID',
@@ -252,6 +273,12 @@ export class AppComponent {
       type: 'boolean',
       default: 'false',
       description: 'Show a close button on the toast',
+    },
+    {
+      option: 'closeButtonLabel',
+      type: 'string',
+      default: "'Close'",
+      description: 'Accessible label of the close button (use it to translate)',
     },
     {
       option: 'timeOut',

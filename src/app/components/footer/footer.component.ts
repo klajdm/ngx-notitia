@@ -15,6 +15,7 @@ import { RouterModule } from '@angular/router';
             <a
               href="https://github.com/klajdm/ngx-notitia"
               target="_blank"
+              rel="noopener noreferrer"
               class="footer-link"
               aria-label="GitHub"
             >
@@ -27,6 +28,7 @@ import { RouterModule } from '@angular/router';
             <a
               href="https://www.npmjs.com/package/ngx-notitia"
               target="_blank"
+              rel="noopener noreferrer"
               class="footer-link"
               aria-label="npm"
             >
@@ -53,6 +55,7 @@ import { RouterModule } from '@angular/router';
                 <a
                   href="https://github.com/klajdm/ngx-notitia/issues"
                   target="_blank"
+                  rel="noopener noreferrer"
                   class="footer-link"
                   >Issues</a
                 >
@@ -70,6 +73,7 @@ import { RouterModule } from '@angular/router';
                 <a
                   href="https://github.com/klajdm/ngx-notitia/discussions"
                   target="_blank"
+                  rel="noopener noreferrer"
                   class="footer-link"
                   >Discussions</a
                 >

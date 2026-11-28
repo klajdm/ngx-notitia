@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
+import { CopyCodeDirective } from '../../directives/copy-code.directive';
 import {
   LucideBug,
   LucideLightbulb,
@@ -16,6 +17,7 @@ import {
   selector: 'app-contributing',
   imports: [
     RouterModule,
+    CopyCodeDirective,
     LucideBug,
     LucideLightbulb,
     LucideFileText,

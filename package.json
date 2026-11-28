@@ -5,6 +5,7 @@
     "ng": "ng",
     "start": "ng serve",
     "demo:build": "ng build --configuration production --no-progress",
+    "postdemo:build": "cpy dist/ngx-notitia-site/browser/index.html dist/ngx-notitia-site/browser --flat --rename=404.html",
     "build": "ng-packagr -p projects/ngx-notitia/ng-package.json",
     "postbuild": "cpy README.md LICENSE dist/ngx-notitia",
     "test": "ng test --watch=false",
