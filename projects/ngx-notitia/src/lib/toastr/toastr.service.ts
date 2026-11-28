@@ -15,6 +15,7 @@ import {
   TOAST_CONFIG,
 } from './toastr-config';
 import type { ToastBase } from './base-toast/base-toast.component';
+import { NGX_NOTITIA_VERSION } from '../version';
 
 export interface ActiveToast<C> {
   /** Your Toast ID. Use this to close it individually */
@@ -50,6 +51,8 @@ export class ToastrService {
   overlayContainer?: ToastContainerDirective;
   previousToastMessage: string | undefined;
   private index = 0;
+  /** ids of toasts waiting in the queue (created but not yet counted as open) */
+  private queued = new Set<number>();
 
   constructor() {
     const token = inject<ToastToken>(TOAST_CONFIG);
@@ -66,7 +69,7 @@ export class ToastrService {
     }
 
     if (typeof window !== 'undefined') {
-      (window as Window & { ngxNotitia?: string })['ngxNotitia'] = '1.2.0';
+      (window as Window & { ngxNotitia?: string })['ngxNotitia'] = NGX_NOTITIA_VERSION;
     }
   }
   /** show toast */
@@ -145,15 +148,18 @@ export class ToastrService {
     }
     found.activeToast.toastRef.close();
     this.toasts.splice(found.index, 1);
-    this.currentlyActive = this.currentlyActive - 1;
-    if (!this.toastrConfig.maxOpened || !this.toasts.length) {
-      return false;
+    // only toasts that were counted as open free up a slot; queued ones never took one
+    if (!this.queued.delete(toastId)) {
+      this.currentlyActive = Math.max(0, this.currentlyActive - 1);
     }
-    if (this.currentlyActive < this.toastrConfig.maxOpened && this.toasts[this.currentlyActive]) {
-      const p = this.toasts[this.currentlyActive].toastRef;
-      if (!p.isInactive()) {
-        this.currentlyActive = this.currentlyActive + 1;
-        p.activate();
+    const max = this.toastrConfig.maxOpened;
+    if (max) {
+      for (const toast of this.toasts) {
+        if (this.currentlyActive >= max) break;
+        if (this.queued.delete(toast.toastId)) {
+          this.currentlyActive++;
+          toast.toastRef.activate();
+        }
       }
     }
     return true;
@@ -227,12 +233,12 @@ export class ToastrService {
     const duplicate = this.findDuplicate(
       title,
       message,
-      this.toastrConfig.resetTimeoutOnDuplicate && config.timeOut > 0,
-      this.toastrConfig.countDuplicates,
+      config.preventDuplicates && config.resetTimeoutOnDuplicate && config.timeOut > 0,
+      config.preventDuplicates && config.countDuplicates,
     );
     if (
       ((this.toastrConfig.includeTitleDuplicates && title) || message) &&
-      this.toastrConfig.preventDuplicates &&
+      config.preventDuplicates &&
       duplicate !== null
     ) {
       return duplicate;
@@ -242,6 +248,7 @@ export class ToastrService {
     let keepInactive = false;
     if (this.toastrConfig.maxOpened && this.currentlyActive >= this.toastrConfig.maxOpened) {
       keepInactive = true;
+      this.queued.add(this.index + 1);
       if (this.toastrConfig.autoDismiss) {
         this.clear(this.toasts[0].toastId);
       }

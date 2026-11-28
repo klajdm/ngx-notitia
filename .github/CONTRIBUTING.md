@@ -66,7 +66,7 @@ Documentation improvements are always appreciated:
 
 ### Prerequisites
 
-- Node.js 18+ and npm 9+
+- Node.js 22.22.3+ (or 24.15.0+ / 26.0.0+) and npm 9+
 - Angular CLI 22+
 - Git
 

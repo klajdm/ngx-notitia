@@ -64,7 +64,10 @@ export class Overlay {
   ): HTMLElement {
     const pane = this._document.createElement('div');
 
-    pane.id = 'toast-container';
+    // ids must be unique: only the first pane keeps the legacy id
+    if (!this._document.getElementById('toast-container')) {
+      pane.id = 'toast-container';
+    }
     pane.classList.add(positionClass);
     pane.classList.add('toast-container');
 

@@ -15,6 +15,7 @@ export class ToastRef<T> {
   private _afterClosed = new Subject<void>();
   /** triggered when toast is activated */
   private _activate = new Subject<void>();
+  private _activated = false;
   /** notifies the toast that it should close before the timeout */
   private _manualClose = new Subject<void>();
   /** notifies the toast that it should reset the timeouts */
@@ -61,10 +62,11 @@ export class ToastRef<T> {
   }
 
   isInactive() {
-    return this._activate.closed;
+    return !this._activated;
   }
 
   activate() {
+    this._activated = true;
     this._activate.next();
     this._activate.complete();
   }

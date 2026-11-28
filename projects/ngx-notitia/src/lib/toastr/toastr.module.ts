@@ -19,9 +19,11 @@ export class ToastrModule {
 
 @NgModule({})
 export class ToastrComponentlessModule {
-  static forRoot(config: Partial<GlobalConfig> = {}): ModuleWithProviders<ToastrModule> {
+  static forRoot(
+    config: Partial<GlobalConfig> = {},
+  ): ModuleWithProviders<ToastrComponentlessModule> {
     return {
-      ngModule: ToastrModule,
+      ngModule: ToastrComponentlessModule,
       providers: [
         {
           provide: TOAST_CONFIG,
