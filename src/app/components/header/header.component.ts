@@ -3,6 +3,7 @@ import {
   ChangeDetectorRef,
   inject,
   AfterViewInit,
+  input,
   Output,
   EventEmitter,
 } from '@angular/core';
@@ -19,7 +20,11 @@ import { LucideMenu, LucideSun, LucideMoon } from '@lucide/angular';
         <!-- Hamburger (mobile only) -->
         <button
           class="lg:hidden p-2 mr-3 focus:outline-none rounded-md text-(--color-nav-link) hover:bg-(--bg-nav-link-hover)"
+          id="menu-button"
           aria-label="Open menu"
+          aria-controls="mobile-drawer"
+          [attr.aria-expanded]="menuOpen()"
+          aria-haspopup="dialog"
           (click)="onToggleMobileMenu()"
         >
           <svg lucideMenu class="w-6 h-6"></svg>
@@ -33,11 +38,18 @@ import { LucideMenu, LucideSun, LucideMoon } from '@lucide/angular';
           </a>
         </div>
 
-        <!-- Support, GitHub links + theme toggle (desktop only) -->
-        <div class=" flex items-center space-x-4">
+        <!-- Docs, Support, GitHub links + theme toggle (desktop only) -->
+        <div class="flex items-center space-x-4">
+          <a
+            routerLink="/documentation"
+            class="nav-link text-sm font-medium hidden lg:flex items-center"
+          >
+            Documentation
+          </a>
           <a
             href="https://github.com/klajdm/ngx-notitia/discussions"
             target="_blank"
+            rel="noopener noreferrer"
             class="nav-link  text-sm font-medium hidden lg:flex items-center"
           >
             Support
@@ -53,6 +65,7 @@ import { LucideMenu, LucideSun, LucideMoon } from '@lucide/angular';
           <a
             href="https://github.com/klajdm/ngx-notitia"
             target="_blank"
+            rel="noopener noreferrer"
             class="nav-link text-sm font-medium hidden lg:flex items-center"
           >
             GitHub
@@ -88,6 +101,9 @@ export class HeaderComponent implements AfterViewInit {
   private cdr = inject(ChangeDetectorRef);
 
   // Output event for mobile menu toggle
+  /** whether the mobile drawer is open (for aria-expanded) */
+  readonly menuOpen = input(false);
+
   @Output() toggleMobileMenu = new EventEmitter<void>();
 
   ngAfterViewInit() {

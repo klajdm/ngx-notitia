@@ -11,7 +11,7 @@ export class ThemeService {
   readonly isDark = signal(true);
 
   constructor() {
-    const stored = localStorage.getItem('theme');
+    const stored = this.readStored();
     const dark = stored
       ? stored === 'dark'
       : !window.matchMedia('(prefers-color-scheme: light)').matches;
@@ -19,9 +19,26 @@ export class ThemeService {
     this.apply(dark);
   }
 
+  /** storage can throw (private mode, blocked cookies), the theme must still work */
+  private readStored(): string | null {
+    try {
+      return localStorage.getItem('theme');
+    } catch {
+      return null;
+    }
+  }
+
+  private store(value: string) {
+    try {
+      localStorage.setItem('theme', value);
+    } catch {
+      // ignore, preference just isn't persisted
+    }
+  }
+
   toggle() {
     const next = !this.isDark();
-    localStorage.setItem('theme', next ? 'dark' : 'light');
+    this.store(next ? 'dark' : 'light');
 
     if (!document.startViewTransition) {
       this.isDark.set(next);

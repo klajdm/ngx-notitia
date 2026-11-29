@@ -28,6 +28,11 @@ export interface IndividualConfig<ConfigPayload = unknown> {
    */
   closeButton: boolean;
   /**
+   * accessible label (aria-label) of the close button, use it to translate
+   * default: 'Close'
+   */
+  closeButtonLabel?: string;
+  /**
    * time to close after a user hovers over toast
    * default: 1000
    */
@@ -241,6 +246,7 @@ export const DefaultNoComponentGlobalConfig: GlobalConfig = {
 
   // Individual
   closeButton: false,
+  closeButtonLabel: 'Close',
   disableTimeOut: false,
   timeOut: 5000,
   extendedTimeOut: 1000,

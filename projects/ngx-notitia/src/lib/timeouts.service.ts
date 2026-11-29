@@ -6,8 +6,9 @@ export class TimeoutsService {
 
   public setInterval(func: () => unknown, timeout: number): number {
     if (this.ngZone) {
-      return this.ngZone.runOutsideAngular(() =>
-        globalThis.setInterval(() => this.runInsideAngular(func), timeout) as unknown as number,
+      return this.ngZone.runOutsideAngular(
+        () =>
+          globalThis.setInterval(() => this.runInsideAngular(func), timeout) as unknown as number,
       );
     } else {
       return globalThis.setInterval(() => func(), timeout) as unknown as number;
@@ -16,8 +17,9 @@ export class TimeoutsService {
 
   public setTimeout(func: () => unknown, timeout?: number): number {
     if (this.ngZone) {
-      return this.ngZone.runOutsideAngular(() =>
-        globalThis.setTimeout(() => this.runInsideAngular(func), timeout) as unknown as number,
+      return this.ngZone.runOutsideAngular(
+        () =>
+          globalThis.setTimeout(() => this.runInsideAngular(func), timeout) as unknown as number,
       );
     } else {
       return globalThis.setTimeout(() => func(), timeout) as unknown as number;

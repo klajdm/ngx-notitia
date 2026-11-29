@@ -2,7 +2,10 @@
 <div class="min-h-screen bg-gradient flex flex-col">
   <!-- Header stays pinned to the top while the page scrolls -->
   <header class="sticky top-0 z-40 glass-header">
-    <app-header (toggleMobileMenu)="toggleMobileDrawer()"></app-header>
+    <app-header
+      [menuOpen]="mobileDrawerOpen()"
+      (toggleMobileMenu)="toggleMobileDrawer()"
+    ></app-header>
   </header>
 
   <!-- flex-1 pushes the footer to the bottom on short pages -->
@@ -31,11 +34,15 @@
 
       <!-- panel with slide animation -->
       <aside
+        id="mobile-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Site navigation"
         class="relative z-50 w-64 max-w-full h-full glass-drawer shadow-xl transform transition-transform duration-300 ease-in-out"
         [class.-translate-x-full]="!mobileDrawerOpen()"
         [class.translate-x-0]="mobileDrawerOpen()"
       >
-        <app-mobile-menu (closeMenu)="closeMobileDrawer()"></app-mobile-menu>
+        <app-mobile-menu (closeMenu)="closeMobileDrawer(false)"></app-mobile-menu>
       </aside>
     </div>
   }

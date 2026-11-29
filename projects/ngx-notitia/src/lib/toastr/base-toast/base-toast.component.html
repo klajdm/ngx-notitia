@@ -1,7 +1,12 @@
 @let _options = options();
 
 @if (_options.closeButton) {
-  <button (click)="remove()" type="button" class="toast-close-button" aria-label="Close">
+  <button
+    (click)="remove()"
+    type="button"
+    class="toast-close-button"
+    [attr.aria-label]="_options.closeButtonLabel ?? 'Close'"
+  >
     <span aria-hidden="true">&times;</span>
   </button>
 }

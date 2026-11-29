@@ -1,6 +1,6 @@
 {
   "name": "ngx-notitia",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "Easy, flexible toast notifications for Angular 20+. Glassmorphism theme with blur and background opacity controls, dark/light mode, swipe-to-dismiss, and Angular signals.",
   "keywords": [
     "angular",

@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-11-29
+
+### Added
+
+- **`ToastrService.promise()`**: shows a loading toast while a promise is pending, then swaps it for a success or error toast and passes the result (or error) through.
+- **`provideToastrNoAnimation()`**: provider function for the no-animation setup.
+- **`closeButtonLabel`** option (default `'Close'`) to translate the close button's accessible label.
+- **Keyboard accessibility**: the countdown pauses while focus is inside a toast and resumes when it leaves (WCAG 2.2.1); `Escape` dismisses a focused toast.
+
+### Changed
+
+- **License**: the original ngx-toastr copyright notice (Scott Cooper) is now kept alongside the project notice in `LICENSE` and on the site's license page, as the MIT license requires for a fork.
+- Supported Angular version is stated consistently everywhere as **Angular 20+** (matching the `>=20.0.0` peer range); development prerequisites (Node 22.22.3+, Angular CLI 22+) match between the README, CONTRIBUTING and the site.
+- The library sources are now linted together with the demo site.
+- Dependencies updated within range (Angular 22.3, Tailwind 4.3.5, ng-packagr 22.3, angular-eslint 22.8, ...); `npm audit` now reports 0 vulnerabilities.
+- Demo site social card: a 1200x630 `og-image.png` served from the site replaces the square logo hotlinked from GitHub, with image size and alt text.
+- Demo site SEO: `robots.txt`, `sitemap.xml`, per-route description, canonical URL and social tags, and `noindex` on the 404 page.
+- Demo site: "On this page" navigation and copy buttons on code blocks in the docs; contributing page no longer overflows horizontally on phones (code blocks scroll inside their box); accessible mobile menu (`aria-expanded`/`aria-controls`, dialog semantics, focus moves in, Tab is trapped, Escape closes and restores focus); unknown URLs now return a real HTTP 404 on Vercel (`404.html` is generated at build).
+- Demo site playground now uses its own `ToastrService` instance, so editing options (including the global-only `maxOpened` / `autoDismiss`) no longer changes the rest of the app, and its toasts are removed when the page is left.
+- Demo site: Documentation link in the desktop header, `rel="noopener noreferrer"` on external links, and theme persistence no longer throws when `localStorage` is unavailable.
+
 ## [1.2.1] - 2026-11-28
 
 ### Fixed
