@@ -150,22 +150,22 @@
 
 /* type tokens */
 .toast-container .ngx-notitia.toast-info {
-  --nt-bg: rgba(233, 252, 255, 0.90);
+  --nt-bg: rgba(233, 252, 255, 0.9);
   --nt-border-color: #8debfa;
   --nt-accent: #0e7490;
 }
 .toast-container .ngx-notitia.toast-success {
-  --nt-bg: rgba(229, 255, 237, 0.90);
+  --nt-bg: rgba(229, 255, 237, 0.9);
   --nt-border-color: #8beca2;
   --nt-accent: #15803d;
 }
 .toast-container .ngx-notitia.toast-warning {
-  --nt-bg: rgba(255, 250, 234, 0.90);
+  --nt-bg: rgba(255, 250, 234, 0.9);
   --nt-border-color: #ffe495;
   --nt-accent: #b45309;
 }
 .toast-container .ngx-notitia.toast-error {
-  --nt-bg: rgba(255, 245, 245, 0.90);
+  --nt-bg: rgba(255, 245, 245, 0.9);
   --nt-border-color: #ffa0aa;
   --nt-accent: #b91c1c;
 }
@@ -184,6 +184,105 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d97706' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E");
 }
 
+/* loading - a violet accent so the spinner stands out from the neutral toast */
+.toast-container .ngx-notitia.toast-loading {
+  --nt-accent: #7c3aed;
+  --nt-spinner-track: rgba(124, 58, 237, 0.3);
+}
+[data-theme='dark'] .toast-container .ngx-notitia:not([data-color-scheme]).toast-loading,
+.dark .toast-container .ngx-notitia:not([data-color-scheme]).toast-loading,
+.toast-container .ngx-notitia[data-color-scheme='dark'].toast-loading {
+  --nt-accent: #a78bfa;
+  --nt-spinner-track: rgba(167, 139, 250, 0.3);
+}
+
+/* loading - spinner drawn with a pseudo element so it can rotate */
+.toast-container .ngx-notitia.toast-loading::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: var(--nt-icon-size);
+  height: var(--nt-icon-size);
+  margin-top: calc(var(--nt-icon-size) / -2);
+  box-sizing: border-box;
+  border: 3px solid var(--nt-spinner-track);
+  border-top-color: var(--nt-accent);
+  border-radius: 50%;
+  animation: nt-spin 0.8s linear infinite;
+}
+@keyframes nt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* custom icon and avatar - replace the built-in type icon */
+.toast-container .ngx-notitia.toast-has-icon,
+.toast-container .ngx-notitia.toast-has-avatar {
+  background-image: none;
+}
+.toast-container .ngx-notitia.toast-has-icon::before,
+.toast-container .ngx-notitia.toast-has-avatar::before {
+  display: none;
+}
+.toast-container .ngx-notitia.toast-has-avatar {
+  padding-left: 62px;
+}
+.toast-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: var(--nt-icon-size);
+  height: var(--nt-icon-size);
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  object-fit: contain;
+  color: var(--nt-accent);
+}
+.toast-icon-text {
+  font-size: calc(var(--nt-icon-size) * 0.85);
+  line-height: 1;
+}
+.toast-avatar {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 36px;
+  height: 36px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* action button */
+.toast-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.toast-action-button {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--nt-accent);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--nt-accent) 55%, transparent);
+  border-radius: 6px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+.toast-action-button:hover {
+  background: color-mix(in srgb, var(--nt-accent) 14%, transparent);
+}
+.toast-action-button:focus-visible {
+  outline: 2px solid var(--nt-accent);
+  outline-offset: 2px;
+}
+
 /* dark theme overrides - triggers on data-theme="dark", .dark class (Tailwind), or system preference */
 [data-theme='dark'] .toast-container .ngx-notitia:not([data-color-scheme]),
 .dark .toast-container .ngx-notitia:not([data-color-scheme]) {
@@ -194,28 +293,28 @@
 }
 [data-theme='dark'] .toast-container .ngx-notitia:not([data-color-scheme]).toast-info,
 .dark .toast-container .ngx-notitia:not([data-color-scheme]).toast-info {
-  --nt-bg: rgba(15, 40, 60, 0.90);
+  --nt-bg: rgba(15, 40, 60, 0.9);
   --nt-border-color: #0e7490;
   --nt-accent: #22d3ee;
   --nt-text: #e0f7fa;
 }
 [data-theme='dark'] .toast-container .ngx-notitia:not([data-color-scheme]).toast-success,
 .dark .toast-container .ngx-notitia:not([data-color-scheme]).toast-success {
-  --nt-bg: rgba(10, 38, 25, 0.90);
+  --nt-bg: rgba(10, 38, 25, 0.9);
   --nt-border-color: #15803d;
   --nt-accent: #4ade80;
   --nt-text: #dcfce7;
 }
 [data-theme='dark'] .toast-container .ngx-notitia:not([data-color-scheme]).toast-warning,
 .dark .toast-container .ngx-notitia:not([data-color-scheme]).toast-warning {
-  --nt-bg: rgba(40, 30, 5, 0.90);
+  --nt-bg: rgba(40, 30, 5, 0.9);
   --nt-border-color: #b45309;
   --nt-accent: #fbbf24;
   --nt-text: #fef9c3;
 }
 [data-theme='dark'] .toast-container .ngx-notitia:not([data-color-scheme]).toast-error,
 .dark .toast-container .ngx-notitia:not([data-color-scheme]).toast-error {
-  --nt-bg: rgba(45, 15, 15, 0.90);
+  --nt-bg: rgba(45, 15, 15, 0.9);
   --nt-border-color: #b91c1c;
   --nt-accent: #f87171;
   --nt-text: #fee2e2;
@@ -228,25 +327,25 @@
   --nt-text: #e2e8f0;
 }
 .toast-container .ngx-notitia[data-color-scheme='dark'].toast-info {
-  --nt-bg: rgba(15, 40, 60, 0.90);
+  --nt-bg: rgba(15, 40, 60, 0.9);
   --nt-border-color: #0e7490;
   --nt-accent: #22d3ee;
   --nt-text: #e0f7fa;
 }
 .toast-container .ngx-notitia[data-color-scheme='dark'].toast-success {
-  --nt-bg: rgba(10, 38, 25, 0.90);
+  --nt-bg: rgba(10, 38, 25, 0.9);
   --nt-border-color: #15803d;
   --nt-accent: #4ade80;
   --nt-text: #dcfce7;
 }
 .toast-container .ngx-notitia[data-color-scheme='dark'].toast-warning {
-  --nt-bg: rgba(40, 30, 5, 0.90);
+  --nt-bg: rgba(40, 30, 5, 0.9);
   --nt-border-color: #b45309;
   --nt-accent: #fbbf24;
   --nt-text: #fef9c3;
 }
 .toast-container .ngx-notitia[data-color-scheme='dark'].toast-error {
-  --nt-bg: rgba(45, 15, 15, 0.90);
+  --nt-bg: rgba(45, 15, 15, 0.9);
   --nt-border-color: #b91c1c;
   --nt-accent: #f87171;
   --nt-text: #fee2e2;
@@ -260,25 +359,25 @@
   --nt-text: #1e293b;
 }
 .toast-container .ngx-notitia[data-color-scheme='light'].toast-info {
-  --nt-bg: rgba(233, 252, 255, 0.90);
+  --nt-bg: rgba(233, 252, 255, 0.9);
   --nt-border-color: #8debfa;
   --nt-accent: #0e7490;
   --nt-text: #1e293b;
 }
 .toast-container .ngx-notitia[data-color-scheme='light'].toast-success {
-  --nt-bg: rgba(229, 255, 237, 0.90);
+  --nt-bg: rgba(229, 255, 237, 0.9);
   --nt-border-color: #8beca2;
   --nt-accent: #15803d;
   --nt-text: #1e293b;
 }
 .toast-container .ngx-notitia[data-color-scheme='light'].toast-warning {
-  --nt-bg: rgba(255, 250, 234, 0.90);
+  --nt-bg: rgba(255, 250, 234, 0.9);
   --nt-border-color: #ffe495;
   --nt-accent: #b45309;
   --nt-text: #1e293b;
 }
 .toast-container .ngx-notitia[data-color-scheme='light'].toast-error {
-  --nt-bg: rgba(255, 245, 245, 0.90);
+  --nt-bg: rgba(255, 245, 245, 0.9);
   --nt-border-color: #ffa0aa;
   --nt-accent: #b91c1c;
   --nt-text: #1e293b;
@@ -291,26 +390,34 @@
     --nt-accent: #94a3b8;
     --nt-text: #e2e8f0;
   }
-  html:not([data-theme]):not(.dark) .toast-container .ngx-notitia:not([data-color-scheme]).toast-info {
-    --nt-bg: rgba(15, 40, 60, 0.90);
+  html:not([data-theme]):not(.dark)
+    .toast-container
+    .ngx-notitia:not([data-color-scheme]).toast-info {
+    --nt-bg: rgba(15, 40, 60, 0.9);
     --nt-border-color: #0e7490;
     --nt-accent: #22d3ee;
     --nt-text: #e0f7fa;
   }
-  html:not([data-theme]):not(.dark) .toast-container .ngx-notitia:not([data-color-scheme]).toast-success {
-    --nt-bg: rgba(10, 38, 25, 0.90);
+  html:not([data-theme]):not(.dark)
+    .toast-container
+    .ngx-notitia:not([data-color-scheme]).toast-success {
+    --nt-bg: rgba(10, 38, 25, 0.9);
     --nt-border-color: #15803d;
     --nt-accent: #4ade80;
     --nt-text: #dcfce7;
   }
-  html:not([data-theme]):not(.dark) .toast-container .ngx-notitia:not([data-color-scheme]).toast-warning {
-    --nt-bg: rgba(40, 30, 5, 0.90);
+  html:not([data-theme]):not(.dark)
+    .toast-container
+    .ngx-notitia:not([data-color-scheme]).toast-warning {
+    --nt-bg: rgba(40, 30, 5, 0.9);
     --nt-border-color: #b45309;
     --nt-accent: #fbbf24;
     --nt-text: #fef9c3;
   }
-  html:not([data-theme]):not(.dark) .toast-container .ngx-notitia:not([data-color-scheme]).toast-error {
-    --nt-bg: rgba(45, 15, 15, 0.90);
+  html:not([data-theme]):not(.dark)
+    .toast-container
+    .ngx-notitia:not([data-color-scheme]).toast-error {
+    --nt-bg: rgba(45, 15, 15, 0.9);
     --nt-border-color: #b91c1c;
     --nt-accent: #f87171;
     --nt-text: #fee2e2;
@@ -367,5 +474,11 @@
   .toast-container .ngx-notitia {
     padding: 14px 14px 14px 52px;
     width: 25em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-container .ngx-notitia.toast-loading::before {
+    animation-duration: 3s;
   }
 }
