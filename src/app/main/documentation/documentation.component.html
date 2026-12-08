@@ -5,9 +5,14 @@
       <ul class="space-y-1.5 text-sm">
         @for (item of toc; track item.id) {
           <li>
-            <a routerLink="." [fragment]="item.id" class="nav-link block py-0.5">{{
-              item.label
-            }}</a>
+            <a
+              routerLink="."
+              [fragment]="item.id"
+              class="nav-link block py-0.5"
+              [class.is-active]="activeId() === item.id"
+              [attr.aria-current]="activeId() === item.id ? 'location' : null"
+              >{{ item.label }}</a
+            >
           </li>
         }
       </ul>
@@ -19,7 +24,7 @@
       <p class="section-label mb-2">ngx-notitia</p>
       <h1 class="text-3xl font-bold text-primary mb-3">Documentation</h1>
       <p class="text-lg text-muted leading-relaxed">
-        Easy, flexible toast notifications for Angular 20+. Forked from
+        Modern toast notifications for Angular 20+. Forked from
         <a
           href="https://github.com/scttcper/ngx-toastr"
           target="_blank"
@@ -27,9 +32,10 @@
           class="text-primary hover:underline"
           >ngx-toastr</a
         >
-        and modernized with standalone components, Angular signals, and new features like
-        swipe-to-dismiss, per-toast color scheme control, and full glassmorphism customization (blur
-        intensity and background opacity).
+        and rebuilt with standalone components and Angular signals. Beyond the four toast types you
+        get avatars and icons, action buttons, loading toasts that you can update in place,
+        <code class="text-code">promise()</code>, dismiss reasons, swipe-to-dismiss, per-toast color
+        scheme and full glassmorphism control.
       </p>
     </div>
 
@@ -278,6 +284,33 @@
             </div>
           </div>
         }
+      </div>
+    </div>
+
+    <div class="section-divider mb-10"></div>
+
+    <!-- ── Rich Toasts ── -->
+    <div class="mb-14" id="rich-toasts">
+      <h2 class="text-2xl font-semibold text-body mb-2 flex items-center gap-2">
+        <svg lucideZap class="w-6 h-6"></svg>
+        Rich Toasts
+      </h2>
+      <p class="text-muted mb-6">
+        Add an <code class="text-code">icon</code> or <code class="text-code">avatar</code>, an
+        <code class="text-code">action</code> button, or a <code class="text-code">template</code>.
+        Show a <code class="text-code">loading()</code> toast and
+        <code class="text-code">update()</code> it when the work is done, and read why a toast
+        closed from <code class="text-code">onDismissed</code>. The countdown pauses while the tab
+        is hidden.
+      </p>
+
+      <div class="glass-card rounded-xl overflow-hidden">
+        <div class="px-4 py-2 border-b" style="border-color: var(--color-divider)">
+          <span class="text-sm font-semibold text-body">rich-toasts.ts</span>
+        </div>
+        <pre
+          class="bg-gray-900 text-gray-100 p-4 text-xs overflow-x-auto leading-relaxed"
+        ><code>{{ richToastCode }}</code></pre>
       </div>
     </div>
 
