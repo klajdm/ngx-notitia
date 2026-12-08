@@ -1,25 +1,40 @@
 <!-- Hero -->
-<div class="text-center py-16 px-4">
-  <h1 class="text-primary text-5xl font-bold pb-2">Angular Notitia</h1>
-  <p class="text-body text-lg mb-8">Modern toast notifications for Angular</p>
-  <div class="flex items-center justify-center gap-3 flex-wrap">
-    <a routerLink="/documentation" class="btn-primary flex items-center gap-2">
-      Get Started
-      <svg lucideArrowRight class="w-4 h-4"></svg>
-    </a>
-    <a
-      href="https://github.com/klajdm/ngx-notitia"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="btn-secondary flex items-center gap-2"
-    >
-      Give a Star
-      <svg lucideStar class="w-4 h-4 fill-yellow-400 text-yellow-400"></svg>
-    </a>
-  </div>
-</div>
+<section class="relative text-center pt-12 pb-14 px-4">
+  <div class="relative z-10">
+    <h1 class="text-primary text-5xl sm:text-6xl font-bold pb-3">Angular Notitia</h1>
+    <p class="text-body text-xl sm:text-2xl mb-3">Toasts that look as good as your app.</p>
+    <p class="text-muted max-w-2xl mx-auto mb-8 leading-relaxed">
+      Glass design, avatars and icons, action buttons, loading toasts that update in place, signals
+      and swipe to dismiss. Standalone, SSR safe and no animations package.
+    </p>
 
-<!-- Playground -->
+    <div class="flex items-center justify-center gap-3 flex-wrap mb-10">
+      <a routerLink="/documentation" class="btn-primary flex items-center gap-2">
+        Get Started
+        <svg lucideArrowRight class="w-4 h-4"></svg>
+      </a>
+      <a
+        href="https://github.com/klajdm/ngx-notitia"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-secondary flex items-center gap-2"
+      >
+        Give a Star
+        <svg lucideStar class="w-4 h-4 fill-yellow-400 text-yellow-400"></svg>
+      </a>
+    </div>
+
+    <div class="flex items-center justify-center gap-2 flex-wrap">
+      <span class="text-xs text-faint uppercase tracking-wider mr-1">Try it</span>
+      @for (t of quickTypes; track t) {
+        <button type="button" class="try-chip" [attr.data-kind]="t" (click)="quick(t)">
+          {{ t | titlecase }}
+        </button>
+      }
+    </div>
+  </div>
+</section>
+
 <div id="playground" class="glass-card rounded-2xl mb-20">
   <!-- Content row -->
   <div class="px-8 pt-5 pb-5">
@@ -459,49 +474,51 @@
   <div class="section-divider"></div>
 
   <!-- Actions -->
-  <div class="px-8 py-5 relative z-10">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div class="flex flex-wrap gap-2">
-        <button
-          (click)="toastManager.openToastAnimation(options, type, { message, title })"
-          type="button"
-          class="btn-primary"
-        >
-          Open Toast
-        </button>
-        <button (click)="toastManager.clearLastToast()" type="button" class="btn-secondary">
-          Clear Last
-        </button>
-        <button (click)="toastManager.clearToasts()" type="button" class="btn-secondary">
-          Clear All
-        </button>
-      </div>
-      <div class="flex flex-col items-center gap-1.5 sm:flex-row sm:items-center">
-        <span class="text-xs text-faint uppercase tracking-wider">Custom</span>
-        <div class="flex flex-wrap gap-2 justify-center">
-          <button
-            (click)="toastManager.openToastNoAnimation(options, type, { message, title })"
-            type="button"
-            class="btn-no-anim"
-          >
-            No Animations
-          </button>
-          <button
-            (click)="toastManager.openPinkToast(options, { message, title })"
-            type="button"
-            class="btn-pink"
-          >
-            Pink
-          </button>
-          <button
-            (click)="toastManager.openNotyf(options, { message, title })"
-            type="button"
-            class="btn-notyf"
-          >
-            Notyf
-          </button>
-        </div>
-      </div>
+  <div
+    class="px-8 py-5 relative z-10 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"
+  >
+    <div class="flex flex-wrap gap-2">
+      <button
+        (click)="toastManager.openToastAnimation(options, type, { message, title })"
+        type="button"
+        class="btn-primary"
+      >
+        Open Toast
+      </button>
+      <button (click)="toastManager.clearLastToast()" type="button" class="btn-secondary">
+        Clear Last
+      </button>
+      <button (click)="toastManager.clearToasts()" type="button" class="btn-secondary">
+        Clear All
+      </button>
+    </div>
+
+    <div class="custom-actions">
+      <span class="text-xs text-faint uppercase tracking-wider">Custom</span>
+      <button type="button" class="btn-secondary" (click)="showAvatar()">Avatar</button>
+      <button type="button" class="btn-secondary" (click)="showImageIcon()">Image icon</button>
+      <button type="button" class="btn-secondary" (click)="runPromise()">Promise</button>
+      <button
+        (click)="toastManager.openToastNoAnimation(options, type, { message, title })"
+        type="button"
+        class="btn-no-anim"
+      >
+        No Animations
+      </button>
+      <button
+        (click)="toastManager.openPinkToast(options, { message, title })"
+        type="button"
+        class="btn-pink"
+      >
+        Pink
+      </button>
+      <button
+        (click)="toastManager.openNotyf(options, { message, title })"
+        type="button"
+        class="btn-notyf"
+      >
+        Notyf
+      </button>
     </div>
   </div>
 </div>
