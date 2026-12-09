@@ -20,5 +20,10 @@
       "source": "/license",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "release/dev": false
+    }
+  }
 }
