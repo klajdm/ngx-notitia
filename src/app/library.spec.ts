@@ -1,3 +1,4 @@
+import { Component, TemplateRef, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   ActiveToast,
@@ -6,8 +7,24 @@ import {
   ToastRef,
   ToastrModule,
   ToastrService,
+  injectToastr,
+  provideToastr,
   provideToastrNoAnimation,
 } from 'ngx-notitia';
+
+@Component({
+  template: `
+    <ng-template #iconTpl><b class="my-icon">★</b></ng-template>
+    <ng-template #bodyTpl let-payload let-close="close">
+      <span class="my-body">Order {{ payload.id }}</span>
+      <button class="my-close" (click)="close()">x</button>
+    </ng-template>
+  `,
+})
+class TemplatesHost {
+  readonly icon = viewChild.required<TemplateRef<never>>('iconTpl');
+  readonly body = viewChild.required<TemplateRef<never>>('bodyTpl');
+}
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const instance = (toast: ActiveToast<unknown> | null) => toast!.portal.instance as Toast;
@@ -291,6 +308,223 @@ describe('ngx-notitia library', () => {
 
       expect(caught).toBe(failure);
       expect(service.toasts.map(t => t.message)).toContain('Failed: nope');
+    });
+  });
+
+  describe('icon and avatar', () => {
+    it('renders an image for URLs, text for emoji and an avatar that replaces the icon', async () => {
+      const service = setup();
+      const url = service.show('a', 'a', { icon: 'https://example.com/i.svg' });
+      const emoji = service.show('b', 'b', { icon: '🚀' });
+      const avatar = service.show('c', 'c', { avatar: '/me.png', icon: '🚀' });
+      const plain = service.show('d', 'd');
+      await wait(20);
+      TestBed.tick();
+
+      expect(element(url).querySelector('img.toast-icon')!.getAttribute('src')).toContain('i.svg');
+      expect(element(url).classList).toContain('toast-has-icon');
+      expect(element(emoji).querySelector('.toast-icon-text')!.textContent).toContain('🚀');
+      expect(element(avatar).querySelector('img.toast-avatar')).toBeTruthy();
+      expect(element(avatar).querySelector('.toast-icon')).toBeNull();
+      expect(element(avatar).classList).toContain('toast-has-avatar');
+      expect(element(plain).querySelector('.toast-icon, .toast-avatar')).toBeNull();
+    });
+  });
+
+  describe('templates', () => {
+    for (const [name, providers] of [
+      ['animated Toast', [provideToastr({ timeOut: 0, easeTime: 10 })]],
+      ['ToastNoAnimation', [provideToastrNoAnimation({ timeOut: 0 })]],
+    ] as const) {
+      it(`${name} renders icon and template content`, async () => {
+        TestBed.configureTestingModule({ imports: [TemplatesHost], providers: [...providers] });
+        const service = TestBed.inject(ToastrService);
+        const host = TestBed.createComponent(TemplatesHost).componentInstance;
+        const toast = service.show('', 'Order', {
+          icon: host.icon(),
+          template: host.body(),
+          payload: { id: 42 },
+        });
+        await wait(20);
+        TestBed.tick();
+
+        const el = element(toast);
+        expect(el.querySelector('.toast-icon .my-icon')).toBeTruthy();
+        expect(el.querySelector('.my-body')!.textContent).toBe('Order 42');
+        el.querySelector<HTMLButtonElement>('.my-close')!.click();
+        await wait(60);
+        expect(service.toasts.length).toBe(0);
+      });
+    }
+  });
+
+  describe('action button', () => {
+    it('runs onClick, fires onAction and dismisses by default', async () => {
+      const service = setup();
+      let clicked = 0;
+      const toast = service.show('Deleted', 'Item', {
+        easeTime: 10,
+        action: { label: 'Undo', onClick: () => clicked++ },
+      });
+      let actions = 0;
+      let reason: string | undefined;
+      toast!.onAction.subscribe(() => actions++);
+      toast!.onDismissed.subscribe(r => (reason = r));
+      await wait(20);
+      TestBed.tick();
+
+      const button = element(toast).querySelector<HTMLButtonElement>('.toast-action-button')!;
+      expect(button.textContent!.trim()).toBe('Undo');
+      button.click();
+      await wait(60);
+
+      expect(clicked).toBe(1);
+      expect(actions).toBe(1);
+      expect(reason).toBe('action');
+      expect(service.toasts.length).toBe(0);
+    });
+
+    it('keeps the toast open with dismiss: false', async () => {
+      const service = setup();
+      const toast = service.show('Retry?', 'Failed', {
+        easeTime: 10,
+        action: { label: 'Retry', dismiss: false },
+      });
+      await wait(20);
+      TestBed.tick();
+      element(toast).querySelector<HTMLButtonElement>('.toast-action-button')!.click();
+      await wait(40);
+
+      expect(service.toasts.length).toBe(1);
+    });
+  });
+
+  describe('update() and loading()', () => {
+    it('loading() is sticky and update() morphs it into a success toast', async () => {
+      const service = setup({ timeOut: 80, easeTime: 10 });
+      const toast = service.loading('Saving', 'Profile');
+      await wait(20);
+      TestBed.tick();
+      expect(element(toast).classList).toContain('toast-loading');
+
+      await wait(150); // longer than timeOut, still open
+      expect(service.toasts.length).toBe(1);
+
+      service.update(toast!.toastId, {
+        message: 'Saved',
+        type: 'success',
+        config: { disableTimeOut: false, tapToDismiss: true },
+      });
+      TestBed.tick();
+      expect(element(toast).classList).toContain('toast-success');
+      expect(element(toast).classList).not.toContain('toast-loading');
+      expect(element(toast).textContent).toContain('Saved');
+      expect(service.toasts[0].message).toBe('Saved');
+
+      await wait(200); // the restarted countdown now closes it
+      expect(service.toasts.length).toBe(0);
+    });
+
+    it('returns null for an unknown toast', () => {
+      const service = setup();
+      expect(service.update(999, { message: 'x' })).toBeNull();
+    });
+  });
+
+  describe('dismiss reason', () => {
+    const reasonOf = (toast: ActiveToast<unknown> | null) => {
+      let reason: string | undefined;
+      toast!.onDismissed.subscribe(r => (reason = r));
+      return () => reason;
+    };
+
+    it('reports timeout, tap, close-button, escape and manual', async () => {
+      const service = setup({ easeTime: 10, closeButton: true });
+      const timeout = service.show('t', 't', { timeOut: 30 });
+      const tap = service.show('p', 'p');
+      const close = service.show('c', 'c');
+      const escape = service.show('e', 'e');
+      const manual = service.show('m', 'm');
+      const reasons = [timeout, tap, close, escape, manual].map(reasonOf);
+      await wait(20);
+      TestBed.tick();
+
+      element(tap).click();
+      element(close).querySelector<HTMLButtonElement>('.toast-close-button')!.click();
+      element(escape).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      service.clear(manual!.toastId);
+      await wait(120);
+
+      expect(reasons.map(r => r())).toEqual(['timeout', 'tap', 'close-button', 'escape', 'manual']);
+    });
+
+    it('reports replaced when autoDismiss makes room', async () => {
+      const service = setup({ maxOpened: 1, autoDismiss: true, easeTime: 10 });
+      const first = service.show('1', '1');
+      const reason = reasonOf(first);
+      await wait(20);
+      service.show('2', '2');
+      await wait(60);
+
+      expect(reason()).toBe('replaced');
+    });
+  });
+
+  describe('pause while the page is hidden', () => {
+    afterEach(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    it('stops the countdown while hidden and resumes when visible', async () => {
+      const service = setup();
+      const hidden = spyOnProperty(document, 'hidden').and.returnValue(false);
+      const toast = service.show('hi', 'hi', { timeOut: 200, easeTime: 10 });
+      await wait(40);
+
+      hidden.and.returnValue(true);
+      document.dispatchEvent(new Event('visibilitychange'));
+      await wait(300); // would have expired
+      expect(service.toasts.length).toBe(1);
+      expect(instance(toast).state()).toBe('active');
+
+      hidden.and.returnValue(false);
+      document.dispatchEvent(new Event('visibilitychange'));
+      await wait(300);
+      expect(service.toasts.length).toBe(0);
+    });
+
+    it('can be turned off with pauseOnPageHidden: false', async () => {
+      const service = setup();
+      const hidden = spyOnProperty(document, 'hidden').and.returnValue(false);
+      service.show('hi', 'hi', { timeOut: 80, easeTime: 10, pauseOnPageHidden: false });
+      await wait(20);
+      hidden.and.returnValue(true);
+      document.dispatchEvent(new Event('visibilitychange'));
+      await wait(200);
+
+      expect(service.toasts.length).toBe(0);
+    });
+  });
+
+  describe('signals and injectToastr', () => {
+    it('exposes the open toasts as signals', async () => {
+      const service = setup();
+      expect(service.hasToasts()).toBeFalse();
+      const a = service.show('a', 'a');
+      service.show('b', 'b');
+      await wait(20);
+
+      expect(service.toastList().length).toBe(2);
+      expect(service.activeCount()).toBe(2);
+      expect(service.hasToasts()).toBeTrue();
+      service.remove(a!.toastId);
+      expect(service.toastList().map(t => t.message)).toEqual(['b']);
+      expect(service.activeCount()).toBe(1);
+    });
+
+    it('injectToastr returns the service', () => {
+      const service = setup();
+      expect(TestBed.runInInjectionContext(() => injectToastr())).toBe(service);
     });
   });
 

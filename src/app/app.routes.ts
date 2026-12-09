@@ -13,7 +13,7 @@ export const routes: Routes = [
         title: 'Angular Notitia | A toastr library for Angular',
         data: {
           description:
-            'Easy, flexible toast notifications for Angular 20+. Standalone, signal-based, glassmorphism theme with blur and opacity controls, dark/light mode and swipe-to-dismiss.',
+            'Modern toast notifications for Angular 20+: glass theme, avatars and icons, action buttons, loading and promise toasts, signals, dark mode and swipe-to-dismiss.',
         },
       },
       {

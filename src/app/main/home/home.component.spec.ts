@@ -36,4 +36,18 @@ describe('HomeComponent playground', () => {
 
     expect(playground.toasts.length).toBe(0);
   });
+
+  it('opens avatar and promise toasts', () => {
+    const fixture = TestBed.createComponent(HomeComponent);
+    fixture.detectChanges();
+    const home = fixture.componentInstance;
+    const playground = fixture.debugElement.injector.get(ToastrService);
+
+    home.showAvatar();
+    home.runPromise();
+    expect(playground.toasts.length).toBe(2);
+    expect(playground.toasts[0].message).toContain('?');
+    expect(playground.toasts[1].message).toBe('Saving your profile...');
+    fixture.destroy();
+  });
 });

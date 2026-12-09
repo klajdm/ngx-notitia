@@ -10,10 +10,17 @@ import { TitleCasePipe } from '@angular/common';
 import { GlobalConfig, ToastrService, ToastContainerDirective } from 'ngx-notitia';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { LucideStar, LucideArrowRight } from '@lucide/angular';
+import { LucideArrowRight, LucideStar } from '@lucide/angular';
 import { ToastManagerService } from '../../services/toast-manager.service';
 
 const types = ['success', 'error', 'info', 'warning'];
+
+/** Portraits from randomuser.me, stored in public/avatars. */
+const people = [
+  { name: 'Anna Lopez', image: '/avatars/women-44.jpg', message: 'Are you free for a quick call?' },
+  { name: 'Marcus Reed', image: '/avatars/men-32.jpg', message: 'Pushed the fix, can you review?' },
+  { name: 'Sofia Rossi', image: '/avatars/women-68.jpg', message: 'Sent you the new designs.' },
+];
 
 @Component({
   selector: 'app-home',
@@ -45,6 +52,8 @@ export class HomeComponent implements OnDestroy {
     { label: 'Top Center', value: 'toast-top-center' },
     { label: 'Bottom Center', value: 'toast-bottom-center' },
   ];
+  readonly people = people;
+  readonly quickTypes = types;
 
   options: GlobalConfig;
   title = '';
@@ -56,11 +65,15 @@ export class HomeComponent implements OnDestroy {
   inlinePositionIndex = 0;
   inlineContainers = viewChildren(ToastContainerDirective);
 
+  private personIndex = 0;
+  private timers: ReturnType<typeof setTimeout>[] = [];
+
   constructor() {
     this.options = this.toastr.toastrConfig;
   }
 
   ngOnDestroy(): void {
+    this.timers.forEach(clearTimeout);
     // toasts opened by this page must not outlive the service that owns them
     for (const toast of [...this.toastr.toasts]) {
       this.toastr.remove(toast.toastId);
@@ -83,5 +96,49 @@ export class HomeComponent implements OnDestroy {
 
   setInlinePosition(index: number) {
     this.toastr.overlayContainer = this.inlineContainers()[index];
+  }
+
+  /** one of the four built-in types */
+  quick(type: string) {
+    const text: Record<string, [string, string]> = {
+      success: ['Your changes were saved.', 'Success'],
+      error: ['Something went wrong.', 'Error'],
+      info: ['A new version is available.', 'Info'],
+      warning: ['Your session expires soon.', 'Warning'],
+    };
+    const [message, title] = text[type];
+    this.toastr[type as 'success'](message, title);
+  }
+
+  /** avatar option, cycles through three people */
+  showAvatar() {
+    const person = this.people[this.personIndex++ % this.people.length];
+    this.toastr.show(person.message, person.name, {
+      avatar: person.image,
+      timeOut: 6000,
+      progressBar: true,
+      closeButton: true,
+    });
+  }
+
+  showImageIcon() {
+    this.toastr.show('Welcome back to ngx-notitia.', 'Hello', { icon: '/logo.png' });
+  }
+
+  /** promise(): a loading toast that becomes a success or an error */
+  runPromise() {
+    const work = new Promise<void>(resolve => this.later(() => resolve(), 2600));
+    this.toastr
+      .promise(work, {
+        title: 'Profile',
+        loading: 'Saving your profile...',
+        success: 'Profile saved.',
+        error: e => `Could not save: ${(e as Error).message}.`,
+      })
+      .catch(() => undefined);
+  }
+
+  private later(fn: () => void, ms: number) {
+    this.timers.push(setTimeout(fn, ms));
   }
 }

@@ -5,7 +5,9 @@ import {
   ElementRef,
   inject,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { ToastBase } from '../base-toast/base-toast.component';
+import type { ToastDismissReason } from '../toast-ref';
 
 @Component({
   selector: '[toast-component]',
@@ -17,6 +19,7 @@ import { ToastBase } from '../base-toast/base-toast.component';
     'animate.enter': 'toast-in',
   },
   standalone: true,
+  imports: [NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Toast<ConfigPayload = unknown>
@@ -50,9 +53,10 @@ export class Toast<ConfigPayload = unknown>
     }
   }
 
-  override remove(): void {
+  override remove(reason: ToastDismissReason = 'manual'): void {
     if (this.state() === 'removed') return;
 
+    this.toastPackage.toastRef.setDismissReason(reason);
     clearTimeout(this.timeout);
     const el = this.elementRef.nativeElement;
     el.classList.remove('toast-in');
@@ -82,6 +86,7 @@ export class Toast<ConfigPayload = unknown>
   protected override swipeRemove(delta: number): void {
     if (this.state() === 'removed') return;
 
+    this.toastPackage.toastRef.setDismissReason('swipe');
     clearTimeout(this.timeout);
     this.state.set('removed');
     const el = this.elementRef.nativeElement;

@@ -2,7 +2,8 @@
   <img src="https://raw.githubusercontent.com/klajdm/ngx-notitia/main/public/logo.png" width="120" height="120" alt="Angular Notitia">
   <br>
   <h1>Angular Notitia</h1>
-  <p><strong>Easy, flexible toast notifications for Angular</strong></p>
+  <p><strong>Modern toast notifications for Angular</strong></p>
+  <p>Glass theme, avatars and icons, action buttons, loading and promise toasts, signals, dark mode and swipe to dismiss.</p>
 
   <p>
     <a href="https://www.npmjs.com/package/ngx-notitia"><img src="https://img.shields.io/npm/v/ngx-notitia.svg?style=flat-square" alt="npm version"></a>
@@ -20,15 +21,25 @@
 
 ## Features
 
-- Toast Component Injection without being passed `ViewContainerRef`
-- No use of `*ngFor`. Fewer dirty checks and higher performance
-- No use of `@angular/animations`
-- AoT compilation and lazy loading compatible
-- Component inheritance for custom toasts
-- Swipe-to-dismiss gesture support on mobile
-- Dark / light / auto color scheme support
-- Output toasts to an optional target directive
+**Toasts**
+- Four types (success, error, info, warning) plus `loading()` and your own custom types
+- **Avatars and icons**: an image URL, emoji or `TemplateRef`
+- **Action buttons** (Undo, Retry) and `template` content for fully custom bodies
+- **`loading()` + `update()`** to change an open toast, and **`promise()`** to follow a promise
+- **Dismiss reasons** (`timeout`, `tap`, `swipe`, `escape`, `action`, ...) on `onDismissed`
+- Progress bar, duplicate prevention, `maxOpened` queue and `autoDismiss`
+
+**Design and behavior**
 - **Full glassmorphism control**: configure backdrop `blur` and `backgroundOpacity`
+- Dark / light / auto color scheme, per toast or global
+- Swipe-to-dismiss on touch devices, countdown pauses on hover, focus and while the tab is hidden
+- Accessible: ARIA roles, keyboard support, `prefers-reduced-motion`
+
+**Angular**
+- Standalone providers (`provideToastr`) and NgModule support, SSR safe
+- Signals: `toastList`, `activeCount`, `hasToasts`, and `injectToastr()`
+- Toast component injection without `ViewContainerRef`, no `*ngFor`, no `@angular/animations`
+- Component inheritance for custom toasts, and output to an optional target directive
 
 ## Dependencies
 
@@ -139,6 +150,11 @@ Passed to `ToastrService.success/error/warning/info/show()`
 | colorScheme       | `'auto' \| 'light' \| 'dark'`                   | 'auto'            | Force a color scheme. `'auto'` follows the page theme, `'light'` or `'dark'` override it                                                     |
 | blur              | number                                          | 8                 | Backdrop blur in px. 0 = clear glass, higher values increase the frosted effect                                                               |
 | backgroundOpacity | number                                          | 1                 | Glass background opacity from 0 (fully transparent) to 1 (fully frosted). Text and icons remain fully opaque.                                |
+| icon              | string \| TemplateRef                           | undefined         | Replaces the built-in icon. An image URL renders an `<img>`, other text (an emoji) renders as text, a `TemplateRef` renders your markup       |
+| avatar            | string                                          | undefined         | Image URL shown as a round avatar on the left. Takes precedence over `icon`                                                                   |
+| action            | `{ label, onClick?, dismiss? }`                 | undefined         | Action button under the message. Fires `onAction` too and closes the toast unless `dismiss` is `false`                                        |
+| template          | TemplateRef                                     | undefined         | Rendered in place of the message. Context: `$implicit` / `payload`, `close()`, `action(value?)`                                               |
+| pauseOnPageHidden | boolean                                         | true              | Pause the countdown while the browser tab is hidden and resume it when it is visible again                                                    |
 | payload           | unknown                                         | undefined         | Custom data passed through to a custom toast component                                                                                        |
 | onActivateTick    | boolean                                         | false             | Runs toast creation inside `NgZone.run()` so change detection fires. Helps show toast from asynchronous events outside of Angular's change detection    |
 
@@ -174,6 +190,7 @@ iconClasses = {
   info: 'toast-info',
   success: 'toast-success',
   warning: 'toast-warning',
+  loading: 'toast-loading',
 };
 ```
 
@@ -228,6 +245,8 @@ export interface ActiveToast {
   onShown: Observable<any>;
   /** triggered when toast is destroyed */
   onHidden: Observable<any>;
+  /** triggered when toast is destroyed, with the reason it was dismissed */
+  onDismissed: Observable<ToastDismissReason>;
   /** triggered on toast click */
   onTap: Observable<any>;
   /** available for your use in custom toast */
@@ -286,7 +305,7 @@ export class AppComponent implements OnInit {
 
 ##### Promise
 
-Show a loading toast while a promise is pending, then replace it with a success or error toast. The original result (or error) is passed through.
+Show a loading toast while a promise is pending, then turn it into a success or error toast (it is `update()`d in place). The original result (or error) is passed through.
 
 ```ts
 const saved = await toastrService.promise(this.api.save(form), {
@@ -295,6 +314,73 @@ const saved = await toastrService.promise(this.api.save(form), {
   success: user => `Saved ${user.name}`,
   error: err => `Could not save: ${(err as Error).message}`,
 });
+```
+
+##### Loading and update
+
+`loading()` shows a spinner toast that stays until you change or clear it. `update()` changes an open toast and restarts its countdown; it returns `null` if the toast is already gone.
+
+```ts
+const toast = toastrService.loading('Uploading…', 'Upload');
+
+upload().then(() =>
+  toastrService.update(toast!.toastId, {
+    message: 'File uploaded',
+    type: 'success', // 'success' | 'error' | 'info' | 'warning' | 'loading' | a CSS class
+    config: { disableTimeOut: false, timeOut: 4000, tapToDismiss: true },
+  }),
+);
+```
+
+##### Icons, avatars and actions
+
+```ts
+toastrService.show('Your deploy is live.', 'Launched', { icon: '🚀' });
+toastrService.show('Are you free for a call?', 'Anna', { avatar: '/img/anna.png' });
+toastrService.info('Conversation archived.', 'Archived', {
+  action: { label: 'Undo', onClick: () => this.restore() },
+});
+```
+
+`icon` also takes a `TemplateRef`, and `template` replaces the message with your own markup:
+
+```html
+<ng-template #order let-payload let-close="close">
+  Order #{{ payload.id }} <button (click)="close()">Hide</button>
+</ng-template>
+```
+
+```ts
+toastrService.show('', 'Order', { template: this.order(), payload: { id: 42 } });
+```
+
+##### Dismiss reason
+
+```ts
+toastrService.info('Hello')!.onDismissed.subscribe(reason => console.log(reason));
+// 'timeout' | 'tap' | 'close-button' | 'escape' | 'swipe' | 'action' | 'replaced' | 'manual'
+```
+
+`'replaced'` means `autoDismiss` closed it to make room, `'manual'` means `clear()` or `remove()`.
+
+##### Signals and `injectToastr()`
+
+```ts
+const toastr = injectToastr(); // same as inject(ToastrService)
+
+toastr.toastList(); // readonly ActiveToast[] open or queued
+toastr.activeCount(); // number currently open
+toastr.hasToasts(); // boolean
+```
+
+The service state is read-only from the outside: `toasts` is a `readonly` array and `currentlyActive` a getter. Use `clear()`, `remove()` and `update()` to change toasts.
+
+##### Clear toasts on navigation
+
+```ts
+inject(Router)
+  .events.pipe(filter(e => e instanceof NavigationStart))
+  .subscribe(() => toastr.clear());
 ```
 
 ##### Clear
@@ -319,6 +405,8 @@ toastrService.remove(toastId: number);
 - The countdown pauses while the pointer **or keyboard focus** is on a toast, and resumes when it leaves.
 - `Escape` dismisses a toast that has focus; give toasts a `closeButton` so they can be reached with the keyboard.
 - Animations are near-instant under `prefers-reduced-motion: reduce`.
+- The countdown also pauses while the browser tab is hidden (`pauseOnPageHidden`), so toasts are not missed.
+- Action buttons are real `<button>` elements, reachable with the keyboard. Icons and avatars are decorative (`alt=""`), so put the meaning in the title or message.
 - Translate the close button with `closeButtonLabel`.
 
 ## Setup Without Animations
@@ -364,23 +452,41 @@ class AppModule {}
 
 ## Using A Custom Toast
 
-Create your toast component extending `Toast` - see the demo's pink toast for an example:
+Create your toast component extending `Toast` (or `ToastNoAnimation`) - see the demo's pink toast for an example:
 https://github.com/klajdm/ngx-notitia/blob/main/src/app/components/pink-toast/pink-toast.component.ts
 
-```typescript
-import { ToastrModule } from 'ngx-notitia';
+Toast components are standalone. Register yours with `toastComponent`:
 
-@NgModule({
-  imports: [
-    ToastrModule.forRoot({
-      toastComponent: YourToastComponent, // added custom toast!
-    }),
-  ],
-  bootstrap: [App],
-  declarations: [App, YourToastComponent], // add!
-})
-class AppModule {}
+```typescript
+import { provideToastr } from 'ngx-notitia';
+
+bootstrapApplication(AppComponent, {
+  providers: [provideToastr({ toastComponent: YourToastComponent })],
+});
 ```
+
+With NgModules use `ToastrModule.forRoot({ toastComponent: YourToastComponent })` and import `YourToastComponent` (do not declare it).
+
+Inside the component, `this.toastPackage` holds the toast. `config`, `message`, `title` and `toastType` are signal-backed, so the template updates when the toast is changed with `ToastrService.update()`. Pass your own data with the `payload` option and read it from `toastPackage.config.payload`.
+
+You can also keep the default toast and use `icon`, `avatar`, `action` or `template` instead of writing a component.
+
+## Styling
+
+Import `ngx-notitia/toastr` (see [Setup](#setup)). Useful hooks:
+
+| Selector / variable                       | Purpose                                                                  |
+| ----------------------------------------- | ------------------------------------------------------------------------ |
+| `.toast-container`                        | The pane that holds toasts, one per `positionClass`                      |
+| `.ngx-notitia` (`toastClass`)             | A toast. Add classes with `toastClass: 'mine ngx-notitia'`               |
+| `.toast-success`, `.toast-error`, `.toast-info`, `.toast-warning` | Type classes (see `iconClasses`)                         |
+| `.toast-loading`                          | Toast from `loading()`; draws the spinner                                |
+| `.toast-has-icon`, `.toast-has-avatar`    | Set when `icon` / `avatar` replace the built-in icon                     |
+| `.toast-icon`, `.toast-avatar`            | The custom icon and the avatar element                                   |
+| `.toast-actions`, `.toast-action-button`  | The action button area and button                                        |
+| `--nt-accent`, `--nt-bg`, `--nt-text`, `--nt-border-color` | Colors of a toast (set per type and theme)               |
+| `--nt-width`, `--nt-icon-size`, `--nt-border-radius`       | Size and shape                                           |
+| `--nt-blur`, `--nt-bg-opacity`            | Set from the `blur` and `backgroundOpacity` options                      |
 
 ## FAQ
 
@@ -394,7 +500,7 @@ ngOnInit() {
 ```
 
 2.  Change default icons (check, warning sign, etc)\
-    Overwrite the css background-image: https://github.com/klajdm/ngx-notitia/blob/main/projects/ngx-notitia/src/lib/toastr.css.
+    Use the `icon` or `avatar` option for a single toast, or overwrite the css background-image of `.toast-success`, `.toast-error`, ... for all of them: https://github.com/klajdm/ngx-notitia/blob/main/projects/ngx-notitia/src/lib/toastr.css.
 3.  How do I use this in an ErrorHandler?\
     See: https://github.com/scttcper/ngx-toastr/issues/179.
 4.  How can I translate messages?\
@@ -419,6 +525,10 @@ ngOnInit() {
     ```
     See: https://github.com/scttcper/ngx-toastr/issues/594.
 
+
+## Credits
+
+Portraits used in the demo site come from [randomuser.me](https://randomuser.me/photos).
 
 ## Previous Works
 

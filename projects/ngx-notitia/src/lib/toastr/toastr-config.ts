@@ -1,9 +1,33 @@
-import { InjectionToken } from '@angular/core';
+import { InjectionToken, TemplateRef, signal } from '@angular/core';
 
 import { Observable, Subject } from 'rxjs';
 
 import { ComponentType } from '../portal/portal';
 import { ToastRef } from './toast-ref';
+
+/** Action button rendered inside a toast. */
+export interface ToastAction {
+  /** button text */
+  label: string;
+  /** called when the button is clicked */
+  onClick?: () => void;
+  /**
+   * close the toast after the click
+   * default: true
+   */
+  dismiss?: boolean;
+}
+
+/** Context passed to `icon` and `template` TemplateRefs (read it with `let-payload` and `let-close="close"`). */
+export interface ToastTemplateContext<ConfigPayload = unknown> {
+  /** the toast payload */
+  $implicit: ConfigPayload | undefined;
+  payload: ConfigPayload | undefined;
+  /** close the toast */
+  close: () => void;
+  /** emit a value on the toast `onAction` stream */
+  action: (value?: unknown) => void;
+}
 
 export type ProgressAnimationType = 'increasing' | 'decreasing';
 export type DisableTimeoutType = boolean | 'timeOut' | 'extendedTimeOut';
@@ -133,6 +157,34 @@ export interface IndividualConfig<ConfigPayload = unknown> {
   backgroundOpacity: number;
 
   /**
+   * Icon shown on the left, replacing the built-in type icon.
+   * An image URL (`https://...`, `/img/a.svg`, `data:image/...`) renders an `<img>`,
+   * any other string (for example an emoji) renders as text, and a TemplateRef renders your own markup.
+   * default: undefined
+   */
+  icon?: string | TemplateRef<unknown>;
+  /**
+   * Avatar image URL shown on the left as a circle. Takes precedence over `icon`.
+   * default: undefined
+   */
+  avatar?: string;
+  /**
+   * Action button (Undo, Retry, ...) rendered under the message.
+   * default: undefined
+   */
+  action?: ToastAction;
+  /**
+   * TemplateRef rendered in place of the message.
+   * default: undefined
+   */
+  template?: TemplateRef<unknown>;
+  /**
+   * Pause the countdown while the browser tab is hidden and resume it when it is visible again
+   * default: true
+   */
+  pauseOnPageHidden: boolean;
+
+  /**
    * Payload to pass to the toast component
    */
   payload?: ConfigPayload;
@@ -191,19 +243,53 @@ export interface GlobalConfig<C = unknown> extends IndividualConfig<C> {
 export class ToastPackage<ConfigPayload = unknown> {
   private _onTap = new Subject<void>();
   private _onAction = new Subject<unknown>();
+  private readonly _config;
+  private readonly _message;
+  private readonly _title;
+  private readonly _toastType;
 
   constructor(
     public toastId: number,
-    public config: IndividualConfig<ConfigPayload>,
-    public message: string | null | undefined,
-    public title: string | undefined,
-    public toastType: string,
+    config: IndividualConfig<ConfigPayload>,
+    message: string | null | undefined,
+    title: string | undefined,
+    toastType: string,
     public toastRef: ToastRef<unknown>,
   ) {
+    this._config = signal(config);
+    this._message = signal(message);
+    this._title = signal(title);
+    this._toastType = signal(toastType);
     this.toastRef.afterClosed().subscribe(() => {
       this._onAction.complete();
       this._onTap.complete();
     });
+  }
+
+  /** The values below are signals underneath, so toasts re-render when they are updated. */
+  get config(): IndividualConfig<ConfigPayload> {
+    return this._config();
+  }
+  set config(value: IndividualConfig<ConfigPayload>) {
+    this._config.set(value);
+  }
+  get message(): string | null | undefined {
+    return this._message();
+  }
+  set message(value: string | null | undefined) {
+    this._message.set(value);
+  }
+  get title(): string | undefined {
+    return this._title();
+  }
+  set title(value: string | undefined) {
+    this._title.set(value);
+  }
+  get toastType(): string {
+    return this._toastType();
+  }
+  set toastType(value: string) {
+    this._toastType.set(value);
   }
 
   /** Fired on click */
@@ -242,6 +328,7 @@ export const DefaultNoComponentGlobalConfig: GlobalConfig = {
     info: 'toast-info',
     success: 'toast-success',
     warning: 'toast-warning',
+    loading: 'toast-loading',
   },
 
   // Individual
@@ -265,6 +352,7 @@ export const DefaultNoComponentGlobalConfig: GlobalConfig = {
   colorScheme: 'auto',
   blur: 8,
   backgroundOpacity: 1,
+  pauseOnPageHidden: true,
 };
 
 export interface ToastToken {

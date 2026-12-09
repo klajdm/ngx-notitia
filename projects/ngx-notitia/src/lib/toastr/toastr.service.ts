@@ -1,11 +1,20 @@
-import { ComponentRef, Injectable, Injector, NgZone, SecurityContext, inject } from '@angular/core';
+import {
+  ComponentRef,
+  Injectable,
+  Injector,
+  NgZone,
+  SecurityContext,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 
 import { Observable } from 'rxjs';
 
 import { Overlay } from '../overlay/overlay';
 import { ComponentPortal } from '../portal/portal';
-import { ToastRef } from './toast-ref';
+import { ToastRef, type ToastDismissReason } from './toast-ref';
 import { ToastContainerDirective } from './toast.directive';
 import {
   GlobalConfig,
@@ -32,10 +41,22 @@ export interface ActiveToast<C> {
   onShown: Observable<void>;
   /** triggered when toast is destroyed */
   onHidden: Observable<void>;
+  /** triggered when toast is destroyed, with the reason it was dismissed */
+  onDismissed: Observable<ToastDismissReason>;
   /** triggered on toast click */
   onTap: Observable<void>;
   /** available for your use in custom toast */
   onAction: Observable<unknown>;
+}
+
+/** Changes applied by {@link ToastrService.update} */
+export interface ToastUpdate<ConfigPayload = unknown> {
+  message?: string;
+  title?: string;
+  /** toast type: `'success'`, `'error'`, `'info'`, `'warning'`, `'loading'` or a custom CSS class */
+  type?: string;
+  /** options to change on the toast, for example `{ timeOut: 3000 }` */
+  config?: Partial<IndividualConfig<ConfigPayload>>;
 }
 
 /** Messages for {@link ToastrService.promise} */
@@ -53,14 +74,34 @@ export class ToastrService {
   private sanitizer = inject(DomSanitizer);
   private ngZone = inject(NgZone);
 
-  toastrConfig: GlobalConfig;
-  currentlyActive = 0;
-  toasts: ActiveToast<unknown>[] = [];
+  /** Resolved global config. The reference is fixed; individual options may be tweaked at runtime. */
+  readonly toastrConfig: GlobalConfig;
+  private _currentlyActive = 0;
+  private _toasts: ActiveToast<unknown>[] = [];
   overlayContainer?: ToastContainerDirective;
   previousToastMessage: string | undefined;
   private index = 0;
+  private _packages = new Map<number, ToastPackage>();
+  private _toastList = signal<readonly ActiveToast<unknown>[]>([]);
+  private _activeCount = signal(0);
+  /** Signal with the toasts that are open or queued, for building your own UI. */
+  readonly toastList = this._toastList.asReadonly();
+  /** Signal with the number of toasts currently counted as open. */
+  readonly activeCount = this._activeCount.asReadonly();
+  /** Signal that is true while at least one toast is open or queued. */
+  readonly hasToasts = computed(() => this._toastList().length > 0);
   /** ids of toasts waiting in the queue (created but not yet counted as open) */
   private queued = new Set<number>();
+
+  /** Number of toasts currently counted as open (queued toasts are not included). */
+  get currentlyActive(): number {
+    return this._currentlyActive;
+  }
+
+  /** Read-only view of the toasts that are open or queued. */
+  get toasts(): readonly ActiveToast<unknown>[] {
+    return this._toasts;
+  }
 
   constructor() {
     const token = inject<ToastToken>(TOAST_CONFIG);
@@ -131,7 +172,64 @@ export class ToastrService {
     return this._preBuildNotification(type, message, title, this.applyConfig(override));
   }
   /**
-   * Show a loading toast while a promise is pending, then replace it with a
+   * Show a loading toast. It stays until it is cleared or {@link update}d, for example to
+   * a success toast once the work is done.
+   */
+  loading<ConfigPayload = unknown>(
+    message?: string,
+    title?: string,
+    override: Partial<IndividualConfig<ConfigPayload>> = {},
+  ) {
+    const type = this.toastrConfig.iconClasses['loading'] || '';
+    return this._preBuildNotification(
+      type,
+      message,
+      title,
+      this.applyConfig({
+        disableTimeOut: true,
+        tapToDismiss: false,
+        closeButton: false,
+        progressBar: false,
+        ...override,
+      }),
+    );
+  }
+  /**
+   * Change the message, title, type or options of an open toast and restart its countdown.
+   * Returns the toast, or null when it is no longer open.
+   */
+  update<ConfigPayload = unknown>(
+    toastId: number,
+    changes: ToastUpdate<ConfigPayload>,
+  ): ActiveToast<unknown> | null {
+    const found = this._findToast(toastId);
+    const pkg = this._packages.get(toastId);
+    if (!found || !pkg) {
+      return null;
+    }
+    const toast = found.activeToast;
+    const config = { ...pkg.config, ...changes.config } as IndividualConfig;
+    if (changes.message !== undefined) {
+      pkg.message = config.enableHtml
+        ? this.sanitizer.sanitize(SecurityContext.HTML, changes.message)
+        : changes.message;
+      toast.message = changes.message;
+    }
+    if (changes.title !== undefined) {
+      pkg.title = changes.title;
+      toast.title = changes.title;
+    }
+    if (changes.type !== undefined) {
+      pkg.toastType = this.toastrConfig.iconClasses[changes.type] || changes.type;
+    }
+    if (changes.config) {
+      pkg.config = config;
+    }
+    toast.toastRef.restart();
+    return toast;
+  }
+  /**
+   * Show a loading toast while a promise is pending, then turn it into a
    * success or error toast. Resolves/rejects with the original promise result.
    */
   promise<T, ConfigPayload = unknown>(
@@ -139,28 +237,33 @@ export class ToastrService {
     messages: PromiseToastMessages<T>,
     override: Partial<IndividualConfig<ConfigPayload>> = {},
   ): Promise<T> {
-    const loading = this.info(messages.loading, messages.title, {
-      ...override,
-      disableTimeOut: true,
-      tapToDismiss: false,
-      closeButton: false,
-      progressBar: false,
-    });
-    const settle = () => {
-      if (loading) this.clear(loading.toastId);
+    const loading = this.loading(messages.loading, messages.title, override);
+    const settle = (kind: 'success' | 'error', text: string) => {
+      const updated =
+        loading &&
+        this.update(loading.toastId, {
+          message: text,
+          title: messages.title ?? '',
+          type: kind,
+          // back to the regular options of this toast
+          config: this.applyConfig(override),
+        });
+      // the loading toast was dismissed meanwhile, still tell the user how it ended
+      if (!updated) this[kind](text, messages.title, override);
     };
     return promise.then(
       value => {
-        settle();
-        const text =
-          typeof messages.success === 'function' ? messages.success(value) : messages.success;
-        this.success(text, messages.title, override);
+        settle(
+          'success',
+          typeof messages.success === 'function' ? messages.success(value) : messages.success,
+        );
         return value;
       },
       (error: unknown) => {
-        settle();
-        const text = typeof messages.error === 'function' ? messages.error(error) : messages.error;
-        this.error(text, messages.title, override);
+        settle(
+          'error',
+          typeof messages.error === 'function' ? messages.error(error) : messages.error,
+        );
         throw error;
       },
     );
@@ -170,7 +273,7 @@ export class ToastrService {
    */
   clear(toastId?: number) {
     // Call every toastRef manualClose function
-    for (const toast of this.toasts) {
+    for (const toast of this._toasts) {
       if (toastId !== undefined) {
         if (toast.toastId === toastId) {
           toast.toastRef.manualClose();
@@ -190,21 +293,23 @@ export class ToastrService {
       return false;
     }
     found.activeToast.toastRef.close();
-    this.toasts.splice(found.index, 1);
+    this._toasts.splice(found.index, 1);
+    this._packages.delete(toastId);
     // only toasts that were counted as open free up a slot; queued ones never took one
     if (!this.queued.delete(toastId)) {
-      this.currentlyActive = Math.max(0, this.currentlyActive - 1);
+      this._currentlyActive = Math.max(0, this._currentlyActive - 1);
     }
     const max = this.toastrConfig.maxOpened;
     if (max) {
-      for (const toast of this.toasts) {
-        if (this.currentlyActive >= max) break;
+      for (const toast of this._toasts) {
+        if (this._currentlyActive >= max) break;
         if (this.queued.delete(toast.toastId)) {
-          this.currentlyActive++;
+          this._currentlyActive++;
           toast.toastRef.activate();
         }
       }
     }
+    this._sync();
     return true;
   }
 
@@ -214,7 +319,7 @@ export class ToastrService {
   findDuplicate(title = '', message = '', resetOnDuplicate: boolean, countDuplicates: boolean) {
     const { includeTitleDuplicates } = this.toastrConfig;
 
-    for (const toast of this.toasts) {
+    for (const toast of this._toasts) {
       const hasDuplicateTitle = includeTitleDuplicates && toast.title === title;
       if ((!includeTitleDuplicates || hasDuplicateTitle) && toast.message === message) {
         toast.toastRef.onDuplicate(resetOnDuplicate, countDuplicates);
@@ -223,6 +328,12 @@ export class ToastrService {
     }
 
     return null;
+  }
+
+  /** publish the current state through the public signals */
+  private _sync() {
+    this._toastList.set([...this._toasts]);
+    this._activeCount.set(this._currentlyActive);
   }
 
   /** create a clone of global config and apply individual settings */
@@ -234,9 +345,9 @@ export class ToastrService {
    * Find toast object by id
    */
   private _findToast(toastId: number): { index: number; activeToast: ActiveToast<unknown> } | null {
-    for (let i = 0; i < this.toasts.length; i++) {
-      if (this.toasts[i].toastId === toastId) {
-        return { index: i, activeToast: this.toasts[i] };
+    for (let i = 0; i < this._toasts.length; i++) {
+      if (this._toasts[i].toastId === toastId) {
+        return { index: i, activeToast: this._toasts[i] };
       }
     }
     return null;
@@ -289,11 +400,12 @@ export class ToastrService {
 
     this.previousToastMessage = message;
     let keepInactive = false;
-    if (this.toastrConfig.maxOpened && this.currentlyActive >= this.toastrConfig.maxOpened) {
+    if (this.toastrConfig.maxOpened && this._currentlyActive >= this.toastrConfig.maxOpened) {
       keepInactive = true;
       this.queued.add(this.index + 1);
       if (this.toastrConfig.autoDismiss) {
-        this.clear(this.toasts[0].toastId);
+        this._toasts[0].toastRef.setDismissReason('replaced');
+        this.clear(this._toasts[0].toastId);
       }
     }
 
@@ -328,19 +440,27 @@ export class ToastrService {
       toastRef,
       onShown: toastRef.afterActivate(),
       onHidden: toastRef.afterClosed(),
+      onDismissed: toastRef.afterDismissed(),
       onTap: toastPackage.onTap(),
       onAction: toastPackage.onAction(),
       portal,
     };
 
     if (!keepInactive) {
-      this.currentlyActive = this.currentlyActive + 1;
+      this._currentlyActive = this._currentlyActive + 1;
       setTimeout(() => {
         ins.toastRef.activate();
       }, 0);
     }
 
-    this.toasts.push(ins);
+    this._toasts.push(ins);
+    this._packages.set(this.index, toastPackage as ToastPackage);
+    this._sync();
     return ins;
   }
+}
+
+/** Inject the {@link ToastrService}. Shorthand for `inject(ToastrService)`. */
+export function injectToastr(): ToastrService {
+  return inject(ToastrService);
 }

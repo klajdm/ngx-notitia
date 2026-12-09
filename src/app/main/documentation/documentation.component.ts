@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, afterNextRender, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { CopyCodeDirective } from '../../directives/copy-code.directive';
@@ -65,8 +65,32 @@ interface TypeDefinition {
     LucideBell,
   ],
   templateUrl: './documentation.component.html',
+  host: { '(window:scroll)': 'updateActive()', '(window:resize)': 'updateActive()' },
 })
 export class DocumentationComponent {
+  /** id of the section being read, highlighted in "On this page" */
+  readonly activeId = signal('');
+
+  constructor() {
+    afterNextRender(() => this.updateActive());
+  }
+
+  /** The active section is the last one whose top has scrolled past the sticky header. */
+  updateActive(): void {
+    const atBottom =
+      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    let current = this.toc[0].id;
+    if (atBottom) {
+      current = this.toc[this.toc.length - 1].id;
+    } else {
+      this.toc.forEach(item => {
+        const el = document.getElementById(item.id);
+        if (el && el.getBoundingClientRect().top <= 120) current = item.id;
+      });
+    }
+    this.activeId.set(current);
+  }
+
   readonly toc = [
     { id: 'getting-started', label: 'Getting started' },
     { id: 'features', label: 'Core features' },
@@ -75,6 +99,7 @@ export class DocumentationComponent {
     { id: 'global-options', label: 'Global options' },
     { id: 'active-toast', label: 'ActiveToast' },
     { id: 'types', label: 'Type definitions' },
+    { id: 'rich-toasts', label: 'Rich toasts' },
     { id: 'custom-toasts', label: 'Custom toasts' },
     { id: 'container', label: 'Toast container' },
   ];
@@ -145,10 +170,17 @@ export class AppComponent {
 
   coreFeatures: FeatureCard[] = [
     {
-      title: 'Four Toast Types',
+      title: 'Toast Types',
       description:
-        'Success, error, info, and warning toasts - each with a distinct style and icon.',
-      items: ['success()', 'error()', 'info()', 'warning()', 'show() for custom types'],
+        'Success, error, info and warning toasts, each with a distinct style and icon, plus a loading toast.',
+      items: [
+        'success()',
+        'error()',
+        'info()',
+        'warning()',
+        'loading() with a spinner',
+        'show() for custom types',
+      ],
     },
     {
       title: 'Progress Bar & Timing',
@@ -184,13 +216,27 @@ export class AppComponent {
       ],
     },
     {
+      title: 'Rich Toasts',
+      description: 'Icons, avatars, action buttons and toasts that change while they are open.',
+      items: [
+        'icon / avatar options',
+        'action button (Undo, Retry)',
+        'loading() + update()',
+        'promise() morphs one toast',
+        'Dismiss reason on onDismissed',
+        'Pauses while the tab is hidden',
+      ],
+    },
+    {
       title: 'Mobile & Accessibility',
-      description: 'Swipe-to-dismiss on touch devices and ARIA-compliant markup.',
+      description: 'Swipe-to-dismiss on touch devices and accessible markup.',
       items: [
         'Swipe-to-dismiss (80 px threshold)',
-        'ARIA roles and labels',
-        'tapToDismiss on click',
-        'Keyboard-accessible close button',
+        'role="alert" for errors and warnings, role="status" otherwise',
+        'Countdown pauses on hover, keyboard focus and while the tab is hidden',
+        'Escape closes a focused toast',
+        'Keyboard-accessible close and action buttons',
+        'Reduced motion respected',
       ],
     },
     {
@@ -245,9 +291,21 @@ export class AppComponent {
       description: 'Show a toast with a custom type string',
     },
     {
+      method: 'loading()',
+      signature: 'loading(message?, title?, override?): ActiveToast | null',
+      description: 'Show a spinner toast that stays until it is updated or cleared',
+    },
+    {
+      method: 'update()',
+      signature: 'update(toastId, { message?, title?, type?, config? }): ActiveToast | null',
+      description:
+        'Change an open toast in place and restart its countdown. Returns null if it is gone',
+    },
+    {
       method: 'promise()',
       signature: 'promise(promise, { loading, success, error, title? }, override?): Promise',
-      description: 'Show a loading toast until the promise settles, then a success or error toast',
+      description:
+        'Show a loading toast until the promise settles, then turn it into a success or error toast',
     },
     {
       method: 'clear()',
@@ -258,6 +316,16 @@ export class AppComponent {
       method: 'remove()',
       signature: 'remove(toastId: number): boolean',
       description: 'Immediately destroy a specific toast by ID',
+    },
+    {
+      method: 'toastList / activeCount / hasToasts',
+      signature: 'Signal<readonly ActiveToast[]> / Signal<number> / Signal<boolean>',
+      description: 'Read-only signals with the open toasts, for building your own UI',
+    },
+    {
+      method: 'injectToastr()',
+      signature: 'injectToastr(): ToastrService',
+      description: 'Shorthand for inject(ToastrService)',
     },
   ];
 
@@ -391,6 +459,39 @@ export class AppComponent {
       description: 'Duration of the enter/exit animation in milliseconds',
     },
     {
+      option: 'icon',
+      type: 'string | TemplateRef',
+      default: 'undefined',
+      description:
+        'Replaces the built-in icon. An image URL renders an img, other text (an emoji) renders as text, a TemplateRef renders your markup',
+    },
+    {
+      option: 'avatar',
+      type: 'string',
+      default: 'undefined',
+      description: 'Image URL shown as a round avatar. Takes precedence over icon',
+    },
+    {
+      option: 'action',
+      type: '{ label, onClick?, dismiss? }',
+      default: 'undefined',
+      description:
+        'Action button under the message. Also fires onAction. Closes the toast unless dismiss is false',
+    },
+    {
+      option: 'template',
+      type: 'TemplateRef',
+      default: 'undefined',
+      description:
+        'Rendered in place of the message. Context: $implicit/payload, close(), action(value?)',
+    },
+    {
+      option: 'pauseOnPageHidden',
+      type: 'boolean',
+      default: 'true',
+      description: 'Pause the countdown while the browser tab is hidden',
+    },
+    {
       option: 'payload',
       type: 'unknown',
       default: 'undefined',
@@ -446,7 +547,7 @@ export class AppComponent {
     {
       option: 'iconClasses',
       type: 'object',
-      default: '{ error, info, success, warning }',
+      default: '{ error, info, success, warning, loading }',
       description: 'Map of toast type → CSS class used for icons',
     },
   ];
@@ -484,6 +585,12 @@ export class AppComponent {
       description: 'Fires when the toast is destroyed',
     },
     {
+      property: 'onDismissed',
+      type: 'Observable<ToastDismissReason>',
+      description:
+        "Fires when the toast is destroyed with why: 'timeout' | 'tap' | 'close-button' | 'escape' | 'swipe' | 'action' | 'replaced' | 'manual'",
+    },
+    {
       property: 'onTap',
       type: 'Observable<void>',
       description: 'Fires when the user clicks the toast',
@@ -518,9 +625,35 @@ export class AppComponent {
   <span class="text-cyan-300">toastRef</span>: <span class="text-blue-300">ToastRef</span>&lt;<span class="text-green-400">C</span>&gt;;
   <span class="text-cyan-300">onShown</span>: <span class="text-blue-300">Observable</span>&lt;<span class="text-orange-400">void</span>&gt;;
   <span class="text-cyan-300">onHidden</span>: <span class="text-blue-300">Observable</span>&lt;<span class="text-orange-400">void</span>&gt;;
+  <span class="text-cyan-300">onDismissed</span>: <span class="text-blue-300">Observable</span>&lt;<span class="text-blue-300">ToastDismissReason</span>&gt;;
   <span class="text-cyan-300">onTap</span>: <span class="text-blue-300">Observable</span>&lt;<span class="text-orange-400">void</span>&gt;;
   <span class="text-cyan-300">onAction</span>: <span class="text-blue-300">Observable</span>&lt;<span class="text-orange-400">unknown</span>&gt;;
 }`,
+    },
+    {
+      name: 'ToastAction',
+      code: `interface ToastAction {
+  label: string;
+  onClick?: () =&gt; void;
+  /** close the toast after the click, default true */
+  dismiss?: boolean;
+}`,
+    },
+    {
+      name: 'ToastUpdate',
+      code: `interface ToastUpdate&lt;ConfigPayload = unknown&gt; {
+  message?: string;
+  title?: string;
+  /** 'success' | 'error' | 'info' | 'warning' | 'loading' or a CSS class */
+  type?: string;
+  config?: Partial&lt;IndividualConfig&lt;ConfigPayload&gt;&gt;;
+}`,
+    },
+    {
+      name: 'ToastDismissReason',
+      code: `type ToastDismissReason =
+  | 'timeout' | 'tap' | 'close-button' | 'escape'
+  | 'swipe' | 'action' | 'replaced' | 'manual';`,
     },
     {
       name: 'ProgressAnimationType',
@@ -534,6 +667,42 @@ export class AppComponent {
   | <span class="text-green-400">'extendedTimeOut'</span>;`,
     },
   ];
+
+  richToastCode = `// Icon, avatar and action button
+toastr.show('Your deploy is live.', 'Launched', { icon: '🚀' });
+toastr.show('Are you free for a call?', 'Anna', { avatar: '/img/anna.png' });
+toastr.info('Conversation archived.', 'Archived', {
+  action: { label: 'Undo', onClick: () => restore() },
+});
+
+// Change a toast while it is open
+const toast = toastr.loading('Uploading...', 'Upload');
+upload().then(() =>
+  toastr.update(toast!.toastId, {
+    message: 'File uploaded.',
+    type: 'success',
+    config: { disableTimeOut: false, timeOut: 4000 },
+  }),
+);
+
+// Or let promise() do it
+toastr.promise(save(), { loading: 'Saving...', success: 'Saved', error: 'Failed' });
+
+// Why was it closed?
+toastr.info('Hello')!.onDismissed.subscribe(reason => console.log(reason));
+// 'timeout' | 'tap' | 'close-button' | 'escape' | 'swipe' | 'action' | 'replaced' | 'manual'
+
+// Template as content (TemplateRef from your component)
+toastr.show('', 'Order', { template: this.orderTpl, payload: { id: 42 } });
+
+// Clear toasts on navigation
+router.events
+  .pipe(filter(e => e instanceof NavigationStart))
+  .subscribe(() => toastr.clear());
+
+// Signals for your own UI
+const count = toastr.activeCount;   // Signal<number>
+const list = toastr.toastList;      // Signal<readonly ActiveToast[]>`;
 
   customToastCode = `import { Component } from '@angular/core';
 import { Toast, ToastPackage, ToastrService } from 'ngx-notitia';

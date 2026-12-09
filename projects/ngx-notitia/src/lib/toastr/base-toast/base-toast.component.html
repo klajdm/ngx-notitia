@@ -1,14 +1,29 @@
 @let _options = options();
+@let _icon = icon();
 
 @if (_options.closeButton) {
   <button
-    (click)="remove()"
+    (click)="remove('close-button')"
     type="button"
     class="toast-close-button"
     [attr.aria-label]="_options.closeButtonLabel ?? 'Close'"
   >
     <span aria-hidden="true">&times;</span>
   </button>
+}
+
+@if (_options.avatar; as avatar) {
+  <img class="toast-avatar" [src]="avatar" alt="" />
+} @else if (_icon) {
+  @if (_icon.template) {
+    <span class="toast-icon"
+      ><ng-container *ngTemplateOutlet="_icon.template; context: templateContext()"
+    /></span>
+  } @else if (_icon.url) {
+    <img class="toast-icon" [src]="_icon.url" alt="" />
+  } @else {
+    <span class="toast-icon toast-icon-text" aria-hidden="true">{{ _icon.text }}</span>
+  }
 }
 
 @if (title()) {
@@ -21,7 +36,11 @@
   </div>
 }
 
-@if (message()) {
+@if (_options.template; as template) {
+  <div [attr.role]="ariaRole()" [class]="_options.messageClass">
+    <ng-container *ngTemplateOutlet="template; context: templateContext()" />
+  </div>
+} @else if (message()) {
   @if (_options.enableHtml) {
     <div
       [attr.role]="ariaRole()"
@@ -36,6 +55,14 @@
       }
     </div>
   }
+}
+
+@if (_options.action; as action) {
+  <div class="toast-actions">
+    <button type="button" class="toast-action-button" (click)="runAction($event)">
+      {{ action.label }}
+    </button>
+  </div>
 }
 
 @if (_options.progressBar) {
