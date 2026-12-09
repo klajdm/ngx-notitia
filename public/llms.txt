@@ -1,8 +1,8 @@
 # ngx-notitia
 
-> Modern toast notifications for Angular 20+: glass theme, avatars and icons, action buttons, loading and promise toasts, signals, dark mode and swipe-to-dismiss. A modernized fork of ngx-toastr, MIT licensed.
+> Angular Notitia (ngx-notitia): a toastr for Angular. Modern toast notifications for Angular 20+: glass theme, avatars and icons, action buttons, loading and promise toasts, signals, dark mode and swipe-to-dismiss. A modernized fork of ngx-toastr, MIT licensed.
 
-ngx-notitia is a standalone, signal-based toast library for Angular. Install it with `npm install ngx-notitia`, import the stylesheet `ngx-notitia/toastr`, add `provideToastr()` to the application providers and inject `ToastrService`. The service has `success()`, `error()`, `info()`, `warning()`, `show()`, `loading()`, `update()`, `promise()`, `clear()` and `remove()`. Options such as `icon`, `avatar`, `action`, `template`, `timeOut`, `positionClass`, `blur` and `backgroundOpacity` are set per toast or globally.
+ngx-notitia, also called angular notitia, is a standalone, signal-based toast library for Angular: angular toasts, a modern toastr for Angular. Install it with `npm install ngx-notitia`, import the stylesheet `ngx-notitia/toastr`, add `provideToastr()` to the application providers and inject `ToastrService`. The service has `success()`, `error()`, `info()`, `warning()`, `show()`, `loading()`, `update()`, `promise()`, `clear()` and `remove()`. Options such as `icon`, `avatar`, `action`, `template`, `timeOut`, `positionClass`, `blur` and `backgroundOpacity` are set per toast or globally.
 
 ## Documentation
 

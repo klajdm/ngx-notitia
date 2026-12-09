@@ -13,7 +13,7 @@ export const routes: Routes = [
         title: 'Angular Notitia | A toastr library for Angular',
         data: {
           description:
-            'Modern toast notifications for Angular 20+: glass theme, avatars and icons, action buttons, loading and promise toasts, signals, dark mode and swipe-to-dismiss.',
+            'Angular Notitia: toastr for Angular with modern toast notifications. Angular toasts with glass theme, avatars, icons, action buttons, loading and promise toasts, signals, dark mode and swipe-to-dismiss.',
         },
       },
       {
@@ -22,10 +22,10 @@ export const routes: Routes = [
           import('./main/documentation/documentation.component').then(
             m => m.DocumentationComponent,
           ),
-        title: 'Documentation | Angular Notitia',
+        title: 'Documentation | Angular Notitia, Angular Toasts',
         data: {
           description:
-            'Install, configure and customize ngx-notitia: setup, global and per-toast options, ToastrService API, promise toasts, custom toasts and accessibility.',
+            'Install, configure and customize ngx-notitia (angular notitia toasts): setup, global and per-toast options, ToastrService API, promise toasts, custom toasts and accessibility.',
         },
       },
       {
