@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:ngx-notitia.vercel.app:ngx-notitia:docs",
+      "displayName": "ngx-notitia documentation index (llms.txt)",
+      "type": "application/llms-txt",
+      "url": "https://ngx-notitia.vercel.app/llms.txt",
+      "description": "LLM-oriented index of Angular Notitia (ngx-notitia), a toastr for Angular: angular toasts and toast notifications. install, setup, options and links to the full documentation.",
+      "representativeQueries": [
+        "how do I install angular notitia and show a toast in Angular",
+        "which options do angular toasts in ngx-notitia support, a toastr for Angular with icons, avatars and action buttons"
+      ]
+    }
+  ]
+}
