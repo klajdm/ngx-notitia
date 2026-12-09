@@ -1,0 +1,23 @@
+# ngx-notitia
+
+> Modern toast notifications for Angular 20+: glass theme, avatars and icons, action buttons, loading and promise toasts, signals, dark mode and swipe-to-dismiss. A modernized fork of ngx-toastr, MIT licensed.
+
+ngx-notitia is a standalone, signal-based toast library for Angular. Install it with `npm install ngx-notitia`, import the stylesheet `ngx-notitia/toastr`, add `provideToastr()` to the application providers and inject `ToastrService`. The service has `success()`, `error()`, `info()`, `warning()`, `show()`, `loading()`, `update()`, `promise()`, `clear()` and `remove()`. Options such as `icon`, `avatar`, `action`, `template`, `timeOut`, `positionClass`, `blur` and `backgroundOpacity` are set per toast or globally.
+
+## Documentation
+
+- [Documentation](https://ngx-notitia.vercel.app/documentation): setup, service methods, every individual and global option, ActiveToast, type definitions, rich toasts and custom toast components
+- [README](https://github.com/klajdm/ngx-notitia#readme): install, setup, options, accessibility, styling and FAQ
+- [Changelog](https://github.com/klajdm/ngx-notitia/blob/main/CHANGELOG.md): what changed in every release
+
+## Package and source
+
+- [npm package](https://www.npmjs.com/package/ngx-notitia): the published library
+- [GitHub repository](https://github.com/klajdm/ngx-notitia): source code and releases
+- [Issues](https://github.com/klajdm/ngx-notitia/issues): bug reports and feature requests
+
+## Optional
+
+- [Demo and playground](https://ngx-notitia.vercel.app/): try every option and open real toasts
+- [Contributing](https://ngx-notitia.vercel.app/development/contributing): how to set up the project and send a pull request
+- [License](https://ngx-notitia.vercel.app/license): MIT, including the original ngx-toastr notice
