@@ -10,7 +10,7 @@ import { RouterModule } from '@angular/router';
         <!-- Brand -->
         <div class="col-span-1 text-center md:text-left">
           <h3 class="text-lg font-semibold footer-heading mb-2">ngx-notitia</h3>
-          <p class="footer-text mb-4">Easy Toasts for Angular.</p>
+          <p class="footer-text mb-4">Modern toasts for Angular.</p>
           <div class="flex justify-center md:justify-start space-x-4">
             <a
               href="https://github.com/klajdm/ngx-notitia"
