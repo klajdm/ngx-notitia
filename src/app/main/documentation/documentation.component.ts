@@ -2,15 +2,7 @@ import { Component, afterNextRender, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { CopyCodeDirective } from '../../directives/copy-code.directive';
-import {
-  LucidePackage,
-  LucideZap,
-  LucideSettings,
-  LucideCode,
-  LucideCheck,
-  LucideLayers,
-  LucideBell,
-} from '@lucide/angular';
+import { LucideCheck } from '@lucide/angular';
 
 interface SetupStep {
   step: number;
@@ -52,18 +44,7 @@ interface TypeDefinition {
 
 @Component({
   selector: 'app-documentation',
-  imports: [
-    CommonModule,
-    RouterLink,
-    CopyCodeDirective,
-    LucidePackage,
-    LucideZap,
-    LucideSettings,
-    LucideCode,
-    LucideCheck,
-    LucideLayers,
-    LucideBell,
-  ],
+  imports: [CommonModule, RouterLink, CopyCodeDirective, LucideCheck],
   templateUrl: './documentation.component.html',
   host: { '(window:scroll)': 'updateActive()', '(window:resize)': 'updateActive()' },
 })
