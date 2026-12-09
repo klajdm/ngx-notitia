@@ -1,6 +1,6 @@
 {
   "name": "ngx-notitia",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Modern toast notifications for Angular 20+: glass theme, avatars and icons, action buttons, loading and promise toasts, signals, dark mode and swipe-to-dismiss.",
   "keywords": [
     "angular",
