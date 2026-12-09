@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-09
+
+### Added
+
+- **`icon`** and **`avatar`** options: an image URL, text/emoji or `TemplateRef` replaces the built-in icon; an avatar renders as a circle.
+- **`action`** option: an action button (Undo, Retry) that fires `onAction` and closes the toast unless `dismiss: false`.
+- **`template`** option: render a `TemplateRef` in place of the message (context: `$implicit`/`payload`, `close()`, `action()`).
+- **`ToastrService.loading()`** and **`ToastrService.update()`**: show a spinner toast and change an open toast's message, title, type or options.
+- **`ActiveToast.onDismissed`** emits why a toast closed: `timeout`, `tap`, `close-button`, `escape`, `swipe`, `action`, `replaced` or `manual`.
+- **`pauseOnPageHidden`** option (default `true`): the countdown pauses while the browser tab is hidden.
+- **`toastList`**, **`activeCount`** and **`hasToasts`** signals on the service, and **`injectToastr()`**.
+
+### Changed
+
+- Demo site redesigned: a new hero with quick toasts for the four types, and Avatar, Image icon and Promise buttons in the playground's custom toasts (portraits from randomuser.me).
+- Documentation and package description updated for the new features; "On this page" now highlights the section being read, and table headers on the docs page no longer stack.
+- `promise()` now turns the loading toast into the success or error toast with `update()` instead of closing it and opening another. If the loading toast was dismissed meanwhile, a new result toast is shown.
+- `ToastPackage` exposes `config`, `message`, `title` and `toastType` as signal-backed properties, so custom toast components re-render when a toast is updated.
+- `ToastrService.toasts` is now a read-only view and `currentlyActive` a read-only getter; `toastrConfig` is a `readonly` reference. The internal queue can no longer be reassigned or mutated from outside.
+
 ## [1.3.0] - 2026-11-29
 
 ### Added
